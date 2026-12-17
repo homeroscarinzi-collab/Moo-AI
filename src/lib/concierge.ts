@@ -2,6 +2,7 @@
 // Não usa IA externa ainda (sem servidor, sem chave, sem custo). Quando houver servidor,
 // a função `responder` pode ser trocada por uma chamada a um modelo de IA, mantendo a tela.
 
+import { RESTAURANTE_MR_MOO } from "../dados/conhecer";
 import {
   BEBIDAS, CATEGORIAS, DIVERSAO, ESTACOES, FESTIVAL, LINKS, PALCOS, PARCEIROS,
   REGRAS, REGRAS_INGRESSO, SETORES, SHOWS, type Categoria, type PalcoId, type Show,
@@ -166,6 +167,8 @@ function regrasPrimeiro(t: string): Resposta | undefined {
       return { texto: `Anotado: seu ingresso é ${NOME_SETOR[setor]}. Ele inclui ${lista(s.itens.map((i) => (/^(Rock|MOO)/.test(i) ? i : i.charAt(0).toLowerCase() + i.slice(1))))}.` };
     }
   }
+  if (tem(t, "steakhouse", "restaurante do mr", "restaurante mr", "restaurante do moo", "turis", "passeio na cidade", "passeios na cidade", "passear na cidade", "passear em sao jose", "conhecer a cidade", "conhecer sao jose", "visitar sao jose", "o que fazer em sao jose", "o que fazer na cidade", "o que visitar"))
+    return { texto: "Na aba Conhecer tem o Mr. Moo Steakhouse, o restaurante do Mr. Moo, e passeios em São José dos Campos com endereço e horário: Parque da Cidade, Vicentina Aranha, Santos Dumont, Memorial Aeroespacial e outros. O festival não tem reentrada, então os passeios ficam para antes ou depois.", link: RESTAURANTE_MR_MOO.instagram };
   if (tem(t, "onde fica ", "onde e ", "onde esta", "onde tem", "localiza", "como acho", "como encontro") && !tem(t, "festival", "evento"))
     return { texto: "O mapa do festival entra no app quando o Mr. Moo divulgar a planta oficial. Por enquanto não sei onde ficam palcos, estações e serviços." };
   return undefined;

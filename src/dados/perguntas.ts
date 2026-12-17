@@ -38,7 +38,7 @@ export const BASE: Entrada[] = [
     resposta: "O festival termina às 19h. São 6 horas de música, experiências, open bar premium e open food.",
   },
   {
-    chaves: ["endereco", "local exato", "onde vai ser", "onde e o festival", "localizacao"],
+    chaves: ["endereco", "local exato", "onde vai ser", "onde e o festival", "onde fica o festival", "onde sera o festival", "localizacao"],
     resposta: "O festival é em São José dos Campos (SP), a cidade do churrasco. O endereço exato da edição 2027 ainda não está no site oficial. Assim que o festival divulgar, ele aparece aqui.",
   },
   {
