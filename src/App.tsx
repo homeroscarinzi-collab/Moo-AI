@@ -6,10 +6,11 @@ import { MeuMoo } from "./telas/MeuMoo";
 import { Agenda } from "./telas/Agenda";
 import { Comida } from "./telas/Comida";
 import { Festival } from "./telas/Festival";
+import { Conhecer } from "./telas/Conhecer";
 import { Concierge } from "./componentes/Concierge";
 import { lerNome, gravarNome } from "./lib/participante";
 
-export type Aba = "inicio" | "agenda" | "comida" | "festival";
+export type Aba = "inicio" | "agenda" | "comida" | "festival" | "conhecer";
 const CHAVE_ENTROU = "mooai.entrou";
 
 export default function App() {
@@ -44,6 +45,7 @@ export default function App() {
         {entrou && aba === "agenda" && <Agenda favs={favs} alternar={alternar} />}
         {entrou && aba === "comida" && <Comida />}
         {entrou && aba === "festival" && <Festival />}
+        {entrou && aba === "conhecer" && <Conhecer />}
       </main>
 
       {entrou && <Concierge favs={favs} />}
@@ -61,6 +63,9 @@ export default function App() {
           </button>
           <button aria-current={aba === "festival" ? "page" : undefined} onClick={() => setAba("festival")}>
             <svg viewBox="0 0 24 24"><path d="M4 20 12 4l8 16z" /><path d="M12 4v16M8.5 13h7" /></svg>Festival
+          </button>
+          <button aria-current={aba === "conhecer" ? "page" : undefined} onClick={() => setAba("conhecer")}>
+            <svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></svg>Conhecer
           </button>
         </nav>
       )}
