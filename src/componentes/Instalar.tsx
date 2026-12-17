@@ -60,7 +60,7 @@ export function Instalar({ podeFechar = true }: { podeFechar?: boolean }) {
 
         {iphone ? (
           <>
-            <p style={{ fontSize: 13.5, lineHeight: 1.5, margin: "8px 0 0", color: "var(--creme-sec)" }}>
+            <p style={{ fontSize: 14, lineHeight: 1.5, margin: "8px 0 0", color: "var(--creme-sec)" }}>
               No iPhone, adicione o MOO.AI à Tela de Início para abrir com um toque, como um app.
             </p>
             {!ehSafari() && (
@@ -68,18 +68,18 @@ export function Instalar({ podeFechar = true }: { podeFechar?: boolean }) {
                 <b>Abra este link no Safari.</b> Pelo Chrome ou outro navegador do iPhone não dá para adicionar.
               </p>
             )}
-            <ol style={{ margin: "10px 0 0", paddingLeft: 20, fontSize: 13.5, lineHeight: 1.7 }}>
+            <ol style={{ margin: "10px 0 0", paddingLeft: 20, fontSize: 14, lineHeight: 1.7 }}>
               <li>Toque em <b>Compartilhar</b> <IconeCompartilhar /> na barra do Safari</li>
               <li>Role e toque em <b>Adicionar à Tela de Início</b></li>
               <li>Toque em <b>Adicionar</b>, no canto de cima</li>
             </ol>
-            <p style={{ fontSize: 12, color: "var(--creme-fraco)", margin: "8px 0 0" }}>
+            <p style={{ fontSize: 14, color: "var(--creme-fraco)", margin: "8px 0 0" }}>
               Depois, abra o MOO.AI pelo ícone novo na tela do celular.
             </p>
           </>
         ) : (
           <>
-            <p style={{ fontSize: 13.5, lineHeight: 1.5, margin: "8px 0 12px", color: "var(--creme-sec)" }}>
+            <p style={{ fontSize: 14, lineHeight: 1.5, margin: "8px 0 12px", color: "var(--creme-sec)" }}>
               Instale para abrir com um toque, como um app.
             </p>
             <button className="btn" onClick={() => eventoAndroid?.prompt()}>Instalar o MOO.AI</button>

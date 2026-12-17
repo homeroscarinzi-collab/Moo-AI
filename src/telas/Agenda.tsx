@@ -4,10 +4,13 @@ import { conflitos } from "../lib/favoritos";
 import { hora, minutoDoFestival } from "../lib/tempo";
 import { useAgora } from "../lib/useAgora";
 
-type Props = { favs: string[]; alternar: (id: string) => void };
+type Props = { favs: string[]; alternar: (id: string) => void; filtroInicial?: string };
+type Filtro = PalcoId | "todos" | "meus";
 
-export function Agenda({ favs, alternar }: Props) {
-  const [filtro, setFiltro] = useState<PalcoId | "todos" | "meus">("todos");
+export function Agenda({ favs, alternar, filtroInicial }: Props) {
+  const [filtro, setFiltro] = useState<Filtro>(() =>
+    filtroInicial === "meus" || (filtroInicial && filtroInicial in PALCOS) ? (filtroInicial as Filtro) : "todos",
+  );
   const minuto = minutoDoFestival(useAgora());
   const conf = conflitos(favs);
 
@@ -18,23 +21,23 @@ export function Agenda({ favs, alternar }: Props) {
   const filtros: [typeof filtro, string][] = [
     ["todos", "Todos"],
     ["meus", "Meus"],
-    ...(Object.keys(PALCOS) as PalcoId[]).map((p) => [p, PALCOS[p].nome] as [PalcoId, string]),
+    ...(Object.keys(PALCOS) as PalcoId[]).map((p) => [p, PALCOS[p].curto] as [PalcoId, string]),
   ];
 
   return (
     <div style={{ padding: "20px 0 0" }}>
       <div className="eyebrow">Um dia · 13h às 19h</div>
       <h1 className="disp" style={{ marginTop: 6 }}>Agenda</h1>
-      <p style={{ fontSize: 13.5, color: "var(--creme-sec)", margin: "8px 0 0", lineHeight: 1.5 }}>
+      <p style={{ fontSize: 14, color: "var(--creme-sec)", margin: "8px 0 0", lineHeight: 1.5 }}>
         Quatro palcos tocam ao mesmo tempo. Favorite o que quer ver e o app avisa quando dois se cruzam.
       </p>
       <p className="aviso" style={{ marginTop: 12 }}>
         Só {SHOWS.filter((s) => s.confirmado).map((s) => s.nome).join(" e ")} estão confirmados pelo festival. Os outros nomes e todos os horários são exemplos até a programação oficial sair.
       </p>
 
-      <div className="scroller" style={{ marginTop: 14 }}>
+      <div className="chips" style={{ marginTop: 14 }}>
         {filtros.map(([id, nome]) => (
-          <button key={id} className="chip" aria-pressed={filtro === id} onClick={() => setFiltro(id)}>{nome}</button>
+          <button key={id} className="chip" aria-pressed={filtro === id} aria-label={id in PALCOS ? PALCOS[id as PalcoId].nome : undefined} onClick={() => setFiltro(id)}>{nome}</button>
         ))}
       </div>
 

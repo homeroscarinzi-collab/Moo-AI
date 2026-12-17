@@ -144,7 +144,7 @@ function regrasPrimeiro(t: string): Resposta | undefined {
   const whats = LINKS.find((l) => l.nome.startsWith("WhatsApp"));
   const ingresse = LINKS.find((l) => l.nome === "Comprar ingresso");
   if (tem(t, "privacidade", "meus dados", "lgpd", "apagar dados", "apagar meus", "apagar a conversa", "apagar conversa"))
-    return { texto: "Nesta versão de teste, seu nome, seus favoritos, seu setor e esta conversa ficam só no seu aparelho e não são enviados a ninguém. Para apagar tudo, use o botão Apagar meus dados deste aparelho, no fim da aba Festival." };
+    return { texto: "Nesta versão de teste, seu nome, seus favoritos, seu setor e esta conversa ficam só no seu aparelho e não são enviados a ninguém. Para apagar tudo, use o botão Apagar meus dados deste aparelho, no fim da tela Meu MOO." };
   if (tem(t, " oi ", " ola ", "bom dia", "boa tarde", "boa noite", " e ai ") && t.trim().split(/\s+/).length <= 3)
     return { texto: "Oi! Eu sou o MOO Concierge. Pergunte sobre shows, comida, bebida, regras ou setores do festival." };
   if (tem(t, "medico", "ambulancia", "socorro", "emergencia", "passando mal", "machuc", "desmai"))

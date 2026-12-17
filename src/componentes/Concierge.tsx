@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { responder, SUGESTOES, type Resposta } from "../lib/concierge";
 import { gravar, ler } from "../lib/guardar";
+import { empilhar, estadoAtual, trocar, voltar } from "../lib/navegacao";
 
 const CHAVE_CONVERSA = "mooai.conversa";
 
@@ -22,8 +23,24 @@ function Balao({ m }: { m: Msg }) {
   );
 }
 
-export function Concierge({ favs }: { favs: string[] }) {
+export function Concierge({ favs, escondido = false }: { favs: string[]; escondido?: boolean }) {
   const [aberto, setAberto] = useState(false);
+
+  // O Concierge entra no histórico: o botão Voltar do celular fecha a conversa e fica no app.
+  useEffect(() => {
+    if (estadoAtual().concierge) trocar({ concierge: undefined });
+    const aoVoltar = () => { if (!estadoAtual().concierge) setAberto(false); };
+    window.addEventListener("popstate", aoVoltar);
+    return () => window.removeEventListener("popstate", aoVoltar);
+  }, []);
+  const abrir = () => {
+    empilhar({ ...estadoAtual(), concierge: true });
+    setAberto(true);
+  };
+  const fechar = () => {
+    if (estadoAtual().concierge && voltar()) return; // o Voltar fecha pelo aviso acima
+    setAberto(false);
+  };
   // A conversa fica guardada só neste celular (até 40 mensagens), para não sumir ao fechar.
   const [msgs, setMsgs] = useState<Msg[]>(() => {
     try {
@@ -56,9 +73,8 @@ export function Concierge({ favs }: { favs: string[] }) {
 
   if (!aberto) {
     return (
-      <button className="concierge-botao" onClick={() => setAberto(true)} aria-label="Abrir o MOO Concierge">
-        <svg viewBox="0 0 24 24"><path d="M20 15a3 3 0 0 1-3 3H8l-4 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3z" /><path d="M8.5 10.5h7M8.5 13.5h4" /></svg>
-        <span>Pergunte</span>
+      <button className={escondido ? "concierge-botao escondido" : "concierge-botao"} onClick={abrir} aria-label="Pergunte ao MOO Concierge" title="Pergunte ao MOO Concierge">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a3 3 0 0 1-3 3H8l-4 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3z" /><path d="M8.5 10.5h7M8.5 13.5h4" /></svg>
       </button>
     );
   }
@@ -70,10 +86,10 @@ export function Concierge({ favs }: { favs: string[] }) {
           <div className="concierge-avatar">AI</div>
           <div>
             <div className="disp" style={{ fontSize: 21 }}>MOO Concierge</div>
-            <div style={{ fontSize: 12.5, color: "var(--creme-fraco)" }}>Responde com as informações oficiais do festival</div>
+            <div style={{ fontSize: 14, color: "var(--creme-fraco)" }}>Responde com as informações oficiais do festival</div>
           </div>
         </div>
-        <button onClick={() => setAberto(false)} aria-label="Fechar" className="concierge-fechar">×</button>
+        <button onClick={fechar} aria-label="Fechar" className="concierge-fechar">×</button>
       </div>
 
       <div className="concierge-conversa" ref={conversa}>
