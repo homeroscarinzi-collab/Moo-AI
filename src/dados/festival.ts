@@ -140,3 +140,20 @@ export const PARCEIROS = [
   { nome: "Guinness World Records", texto: "O Mr. Moo foi reconhecido pelo Guinness World Records como o maior churrasco do mundo." },
   { nome: "Stock Car · VICAR", texto: "Em parceria com a VICAR, o Mr. Moo leva o churrasco premium para a Super Final da Stock Car." },
 ];
+
+// ---------------------------------------------------------------------------
+// ONDE FICAR. O festival não divulgou hotéis parceiros (conferido em 17/12/2026).
+// Não citar hotel pelo nome nem chamar nenhum de parceiro até o Mr. Moo confirmar. Sem preços.
+// Fonte da ocupação: informa.life, 16/05/2026 (edição 2026).
+export const ONDE_FICAR = {
+  intro: "Na edição de 2026, os hotéis de São José dos Campos e de Jacareí tiveram alta ocupação no fim de semana do festival. Vem de fora? Reserve cedo.",
+  cidades: [
+    { nome: "São José dos Campos", texto: "A cidade do festival. É a opção mais perto para chegar e voltar." },
+    { nome: "Jacareí", texto: "Cidade vizinha, também procurada por quem vem ao festival." },
+  ],
+  dicas: [
+    "Combine antes como volta para o hotel: não é permitido sair e entrar novamente no festival.",
+    "Leve documento oficial com foto, obrigatório na entrada.",
+  ],
+  parceiros: "Hotéis parceiros do festival aparecem aqui se o Mr. Moo anunciar.",
+};

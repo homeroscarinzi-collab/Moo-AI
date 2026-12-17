@@ -3,7 +3,7 @@
 // a função `responder` pode ser trocada por uma chamada a um modelo de IA, mantendo a tela.
 
 import {
-  BEBIDAS, CATEGORIAS, DIVERSAO, ESTACOES, FESTIVAL, LINKS, PALCOS, PARCEIROS,
+  BEBIDAS, CATEGORIAS, DIVERSAO, ESTACOES, FESTIVAL, LINKS, ONDE_FICAR, PALCOS, PARCEIROS,
   REGRAS, REGRAS_INGRESSO, SETORES, SHOWS, type Categoria, type PalcoId, type Show,
 } from "../dados/festival";
 import { conflitos } from "./favoritos";
@@ -146,6 +146,11 @@ export function responder(pergunta: string, favs: string[], agora = new Date()):
   }
   if (tem(t, "comida", "comer", "fome", "churrasco", "cardapio", "prato", "food")) {
     return { texto: `É open food, tudo incluído: cortes Black Angus como picanha, tomahawk, chorizo e T-bone, além de peixes, burger, massas, acompanhamentos e opções vegetarianas e veganas. Veja na aba Comida.` };
+  }
+
+  // 8b. Hospedagem
+  if (tem(t, "hotel", "hoteis", "hosped", "pousada", "dormir", "ficar em", "onde ficar", "airbnb")) {
+    return { texto: `${ONDE_FICAR.intro} As cidades mais procuradas são São José dos Campos e Jacareí. O festival ainda não anunciou hotéis parceiros. Veja as dicas na aba Festival.` };
   }
 
   // 9. Regras

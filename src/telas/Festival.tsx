@@ -1,4 +1,4 @@
-import { DIVERSAO, LINKS, PARCEIROS, REGRAS, REGRAS_INGRESSO, SETORES } from "../dados/festival";
+import { DIVERSAO, LINKS, ONDE_FICAR, PARCEIROS, REGRAS, REGRAS_INGRESSO, SETORES } from "../dados/festival";
 
 function Regras({ lista }: { lista: typeof REGRAS }) {
   return (
@@ -43,6 +43,22 @@ export function Festival() {
       <Regras lista={REGRAS} />
       <div className="eyebrow" style={{ marginTop: 18 }}>Ingressos</div>
       <Regras lista={REGRAS_INGRESSO} />
+
+      <div className="rule" />
+      <div className="eyebrow">Onde ficar</div>
+      <p style={{ fontSize: 13.5, lineHeight: 1.5, color: "var(--creme-sec)", margin: "8px 0 0" }}>{ONDE_FICAR.intro}</p>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 9, marginTop: 10 }}>
+        {ONDE_FICAR.cidades.map((c) => (
+          <div key={c.nome} className="stitch" style={{ padding: "12px 10px", background: "rgba(0,0,0,.22)" }}>
+            <div className="disp" style={{ fontSize: 18, color: "var(--caramelo-luz)" }}>{c.nome}</div>
+            <div style={{ fontSize: 11.5, color: "var(--creme-fraco)", marginTop: 5, lineHeight: 1.35 }}>{c.texto}</div>
+          </div>
+        ))}
+      </div>
+      <ul style={{ margin: "12px 0 0", paddingLeft: 18, fontSize: 13, lineHeight: 1.55, color: "var(--creme-sec)" }}>
+        {ONDE_FICAR.dicas.map((d) => <li key={d}>{d}</li>)}
+      </ul>
+      <p style={{ fontSize: 11.5, color: "var(--creme-fraco)", margin: "8px 0 0" }}>{ONDE_FICAR.parceiros}</p>
 
       <div className="rule" />
       <div className="eyebrow">Fale com o festival</div>
