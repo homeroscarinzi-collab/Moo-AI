@@ -1,4 +1,5 @@
-import type { Aba } from "../App";
+import type { Aba, IrPara } from "../App";
+import { apagarDados } from "../lib/apagar";
 import { FESTIVAL, PALCOS, SHOWS } from "../dados/festival";
 import { useState } from "react";
 import { limparNome, primeiroNome } from "../lib/participante";
@@ -7,7 +8,7 @@ import { faltaParaFestival, hora, minutoDoFestival } from "../lib/tempo";
 import { useAgora } from "../lib/useAgora";
 import { Instalar } from "../componentes/Instalar";
 
-type Props = { favs: string[]; irPara: (aba: Aba) => void; nome: string; trocarNome: (nome: string) => void };
+type Props = { favs: string[]; irPara: IrPara; nome: string; trocarNome: (nome: string) => void };
 
 export function MeuMoo({ favs, irPara, nome, trocarNome }: Props) {
   const [editando, setEditando] = useState(false);
@@ -57,7 +58,7 @@ export function MeuMoo({ favs, irPara, nome, trocarNome }: Props) {
           <div style={{ flex: 1, minWidth: 0 }}>
             <div className="eyebrow">{minuto === null ? "Primeiro favorito" : proximo === tocandoAgora ? "Tocando agora" : "Próximo favorito"}</div>
             <div style={{ fontSize: 16, fontWeight: 600, marginTop: 3 }}>{proximo.nome}</div>
-            <div style={{ fontSize: 12.5, color: "var(--creme-fraco)", marginTop: 2 }}>{PALCOS[proximo.palco].nome}</div>
+            <div style={{ fontSize: 14, color: "var(--creme-fraco)", marginTop: 2 }}>{PALCOS[proximo.palco].nome}</div>
           </div>
         </div>
       ) : meus.length > 0 || terminou ? (
@@ -85,28 +86,40 @@ export function MeuMoo({ favs, irPara, nome, trocarNome }: Props) {
           <div className="rule" />
           <div className="eyebrow">Meus shows ({meus.length}) · horários de exemplo</div>
           {meus.map((s) => (
-            <div className="slot" key={s.id}>
+            <button className="slot slot-botao" key={s.id} onClick={() => irPara("agenda", "meus")} aria-label={`${s.nome}, ${hora(s.ini)}, ${PALCOS[s.palco].nome}. Abrir na Agenda`}>
               <div className="hora">{hora(s.ini)}</div>
               <div className="meio">
                 <div className="nome">{s.nome}</div>
                 <div className="palco">{PALCOS[s.palco].nome} · até {hora(s.fim)}</div>
               </div>
-            </div>
+              <span className="seta" aria-hidden="true">›</span>
+            </button>
           ))}
         </>
       )}
 
       <div className="rule" />
       <div className="eyebrow">Atalhos</div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 9, marginTop: 10 }}>
-        {([["comida", "Comida", "Estações e bares"], ["festival", "Diversão", "Balão, roda, tirolesa"], ["festival", "Setores", "Extra, VIP, Mesas"]] as [Aba, string, string][]).map(([aba, t, sub]) => (
-          <button key={t} className="stitch" onClick={() => irPara(aba)} style={{ padding: "13px 8px", textAlign: "center", background: "rgba(0,0,0,.22)" }}>
-            <div className="disp" style={{ fontSize: 18, color: "var(--caramelo-luz)" }}>{t}</div>
-            <div style={{ fontSize: 12, color: "var(--creme-fraco)", marginTop: 4, lineHeight: 1.3 }}>{sub}</div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 9, marginTop: 10 }}>
+        {([["comida", undefined, "Comida", "Estações e bares"], ["festival", "diversao", "Diversão", "Balão, roda, tirolesa"], ["festival", "setores", "Setores", "Extra, VIP, Mesas"], ["festival", "hoteis", "Hotéis", "Onde ficar em SJC e Jacareí"]] as [Aba, string | undefined, string, string][]).map(([aba, secao, t, sub]) => (
+          <button key={t} className="stitch" onClick={() => irPara(aba, secao)} style={{ padding: "13px 8px", textAlign: "center", background: "rgba(0,0,0,.22)", minHeight: 76 }}>
+            <div className="disp" style={{ fontSize: 20, color: "var(--caramelo-luz)" }}>{t}</div>
+            <div style={{ fontSize: 14, color: "var(--creme-fraco)", marginTop: 4, lineHeight: 1.3 }}>{sub}</div>
           </button>
         ))}
       </div>
-      <p style={{ fontSize: 12.5, color: "var(--creme-fraco)", margin: "14px 0 0" }}>Dúvidas? Toque em "Pergunte" e fale com o MOO Concierge. Em breve: o mapa do festival.</p>
+      <p style={{ fontSize: 14, color: "var(--creme-fraco)", margin: "14px 0 0", lineHeight: 1.45 }}>Dúvidas? Toque no botão vermelho de conversa, no canto da tela, e fale com o MOO Concierge. Em breve: o mapa do festival.</p>
+
+      <div className="rule" />
+      <div className="eyebrow" id="privacidade">Privacidade</div>
+      <p style={{ fontSize: 14, lineHeight: 1.5, color: "var(--creme-sec)", margin: "8px 0 0" }}>
+        Nesta versão de teste, o MOO.AI guarda só neste aparelho o seu nome, os seus favoritos, o setor que você informar e a conversa com o Concierge. Nada disso é enviado ao festival nem a outra empresa. Evite escrever documentos, telefone ou dados de saúde na conversa.
+      </p>
+      {/* A CONFIRMAR antes de publicar: quem é o controlador dos dados e quem é o encarregado (LGPD). */}
+      <p style={{ fontSize: 14, lineHeight: 1.5, color: "var(--creme-fraco)", margin: "6px 0 0" }}>
+        Controlador dos dados: [RAZÃO SOCIAL E CNPJ A CONFIRMAR]. Encarregado (DPO): [NOME E CONTATO A CONFIRMAR].
+      </p>
+      <button className="btn sec" style={{ marginTop: 12, width: "100%" }} onClick={apagarDados}>Apagar meus dados deste aparelho</button>
     </div>
   );
 }

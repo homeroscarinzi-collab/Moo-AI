@@ -9,7 +9,7 @@ export function Comida() {
     <div style={{ padding: "20px 0 0" }}>
       <div className="eyebrow">Open food · open bar premium</div>
       <h1 className="disp" style={{ marginTop: 6 }}>Comida e bebida</h1>
-      <p style={{ fontSize: 13.5, color: "var(--creme-sec)", margin: "8px 0 0", lineHeight: 1.5 }}>
+      <p style={{ fontSize: 14, color: "var(--creme-sec)", margin: "8px 0 0", lineHeight: 1.5 }}>
         Tudo incluído no ingresso. Cortes Black Angus, peixes, burger, massas e opções vegetarianas e veganas.
       </p>
 
@@ -26,13 +26,13 @@ export function Comida() {
             <div className="thumb" style={{ background: e.cor }}>{e.nome.charAt(0)}</div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 15, fontWeight: 600 }}>{e.prato}</div>
-              <div style={{ fontSize: 12.5, color: "var(--creme-sec)", marginTop: 2 }}>{e.nome}</div>
-              <div style={{ fontSize: 12, color: "var(--creme-fraco)", marginTop: 2 }}>{e.chef}</div>
+              <div style={{ fontSize: 14, color: "var(--creme-sec)", marginTop: 2 }}>{e.nome}</div>
+              <div style={{ fontSize: 14, color: "var(--creme-fraco)", marginTop: 2 }}>{e.chef}</div>
             </div>
           </div>
         ))}
       </div>
-      <p style={{ fontSize: 12.5, color: "var(--creme-fraco)", margin: "10px 0 0", lineHeight: 1.45 }}>
+      <p style={{ fontSize: 14, color: "var(--creme-fraco)", margin: "10px 0 0", lineHeight: 1.45 }}>
         Nomes das estações e dos chefs são exemplos até o Mr. Moo divulgar a lista oficial. Filas ao vivo entram no app para o dia do festival.
       </p>
 

@@ -67,8 +67,10 @@ h2.disp{font-size:26px;margin:0}
 .selo .l{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin-top:5px;display:block;opacity:.8}
 
 /* ---------- chips / pílulas ---------- */
-.chips{display:flex;gap:7px;flex-wrap:wrap}
-.chip{border:1.5px dashed var(--linha);border-radius:999px;padding:7px 13px;font-size:13px;color:var(--creme-sec);background:rgba(0,0,0,.2)}
+.chips{display:flex;gap:10px 8px;flex-wrap:wrap}
+.chip{position:relative;display:inline-flex;align-items:center;min-height:36px;border:1.5px dashed var(--linha);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--creme-sec);background:rgba(0,0,0,.2);text-decoration:none}
+/* área de toque de 44px sem aumentar o desenho do botão */
+.chip::after,.fav::after{content:"";position:absolute;inset:-4px -2px}
 .chip[aria-pressed="true"]{background:var(--caramelo);color:var(--couro-800);border-color:var(--caramelo);border-style:solid;font-weight:600}
 .scroller{display:flex;gap:7px;overflow-x:auto;padding-bottom:3px;margin:0 -16px;padding-left:16px;padding-right:16px}
 .scroller::-webkit-scrollbar{height:0}
@@ -83,22 +85,22 @@ h2.disp{font-size:26px;margin:0}
 .t-med{background:rgba(201,130,58,.2);color:var(--alerta)}
 .t-alto{background:rgba(184,71,42,.22);color:#E08062}
 
-.fav{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1.5px dashed var(--linha);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--creme-fraco);line-height:1}
+.fav{position:relative;flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:1.5px dashed var(--linha);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--creme-fraco);line-height:1}
 .fav[aria-pressed="true"]{background:var(--brasa);border-color:var(--brasa);border-style:solid;color:#fff}
 
 /* ---------- navegação ---------- */
 .nav{flex:0 0 auto;display:flex;background:rgba(0,0,0,.45);border-top:1.5px dashed var(--linha);padding:7px max(10px,env(safe-area-inset-left,0px)) 7px max(10px,env(safe-area-inset-right,0px))}
-.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;font-size:11px;font-weight:600;letter-spacing:.03em;color:var(--creme-fraco);border-radius:8px}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;padding:5px 2px;font-size:12px;font-weight:600;letter-spacing:.03em;color:var(--creme-fraco);border-radius:8px}
 .nav button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .nav button[aria-current="page"]{color:var(--caramelo-luz)}
 
 /* ---------- agenda ---------- */
 .slot{display:flex;gap:11px;padding:11px 0;border-bottom:1.5px dashed var(--linha)}
-.hora{flex:0 0 46px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--caramelo-luz);padding-top:2px}
+.hora{flex:0 0 50px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--caramelo-luz);padding-top:2px}
 .slot .meio{flex:1;min-width:0}
 .slot .nome{font-size:15px;font-weight:600;line-height:1.25}
-.slot .palco{font-size:12px;color:var(--creme-fraco);margin-top:2px}
-.aviso{background:rgba(194,80,28,.16);border:1.5px dashed rgba(194,80,28,.5);border-radius:10px;padding:11px 12px;font-size:13px;line-height:1.45;color:#EBB69C}
+.slot .palco{font-size:14px;color:var(--creme-fraco);margin-top:2px}
+.aviso{background:rgba(194,80,28,.16);border:1.5px dashed rgba(194,80,28,.5);border-radius:10px;padding:11px 12px;font-size:14px;line-height:1.45;color:#EBB69C}
 .aviso b{color:#F4E6CA;font-weight:600}
 
 /* ---------- comida ---------- */
@@ -111,9 +113,9 @@ h2.disp{font-size:26px;margin:0}
 .msg.ia{background:rgba(0,0,0,.3);border:1px solid rgba(244,230,202,.13);border-bottom-left-radius:4px}
 .rec{display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.3);border:1px solid rgba(244,230,202,.13);border-radius:11px;padding:10px;margin-top:7px}
 .composer{display:flex;gap:8px;align-items:center;border:1.5px dashed var(--linha);border-radius:999px;padding:5px 5px 5px 15px;background:rgba(0,0,0,.25)}
-.composer input{flex:1;min-width:0;background:none;border:none;color:var(--creme);font:inherit;font-size:14px;padding:8px 0}
+.composer input{flex:1;min-width:0;background:none;border:none;color:var(--creme);font:inherit;font-size:16px;padding:8px 0}
 .composer input::placeholder{color:var(--creme-fraco)}
-.composer button{flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:var(--brasa);color:#fff;font-size:16px}
+.composer button{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:var(--brasa);color:#fff;font-size:16px}
 
 /* ---------- mapa ---------- */
 .mapa{width:100%;border-radius:12px;border:1.5px dashed var(--linha);background:rgba(0,0,0,.3);display:block}
@@ -129,7 +131,7 @@ h2.disp{font-size:26px;margin:0}
 
 /* ---------- acréscimos do app ---------- */
 .regras{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;text-align:left}
-.regras li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:var(--creme-sec)}
+.regras li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:var(--creme-sec)}
 .regras li b{color:var(--creme);font-weight:600}
 .regras .ic{flex:0 0 24px;height:24px;border-radius:50%;background:rgba(192,134,58,.18);color:var(--caramelo-luz);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
 .contagem{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -139,36 +141,44 @@ h2.disp{font-size:26px;margin:0}
 .btn:disabled{opacity:.45;cursor:default}
 
 /* ---------- MOO Concierge ---------- */
-.concierge-botao{position:absolute;right:14px;bottom:74px;z-index:5;display:flex;align-items:center;gap:7px;background:var(--brasa);color:var(--creme);font-family:var(--d);letter-spacing:.04em;text-transform:uppercase;font-size:17px;border-radius:999px;padding:11px 16px 11px 13px;box-shadow:0 8px 22px rgba(0,0,0,.45)}
-.concierge-botao svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.concierge-botao{position:absolute;right:14px;bottom:76px;z-index:5;width:56px;height:56px;display:flex;align-items:center;justify-content:center;background:var(--brasa);color:var(--creme);border-radius:50%;box-shadow:0 8px 22px rgba(0,0,0,.45);transition:opacity .2s,transform .2s}
+.concierge-botao svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* some enquanto a pessoa rola a tela, para não tapar o conteúdo */
+.concierge-botao.escondido{opacity:0;transform:translateY(14px) scale(.9);pointer-events:none}
 .concierge-painel{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;background-color:var(--couro-900);background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px);background-size:7px 7px}
 .concierge-topo{display:flex;justify-content:space-between;align-items:center;padding:max(14px,env(safe-area-inset-top,0px)) 16px 12px;border-bottom:1.5px dashed var(--linha)}
 .concierge-avatar{width:34px;height:34px;border-radius:50%;background:var(--azul);color:var(--creme);display:flex;align-items:center;justify-content:center;font-family:var(--d);font-size:13px}
-.concierge-fechar{font-size:26px;line-height:1;color:var(--creme-sec);width:40px;height:40px}
+.concierge-fechar{font-size:28px;line-height:1;color:var(--creme-sec);width:44px;height:44px}
 .concierge-conversa{flex:1;overflow-y:auto;padding:8px 16px 4px}
 .concierge-link{display:block;margin-top:8px;font-weight:600;color:var(--azul-luz);text-decoration:none}
 .concierge-painel .composer{margin-bottom:max(12px,env(safe-area-inset-bottom,0px))!important}
 
 .logo-topo{height:32px;width:auto;display:block}
 .logo-grande{width:min(300px,86%);height:auto;display:block;margin:0 auto}
-.concierge-anteriores{display:block;width:100%;margin-top:6px;padding:9px;border:1.5px dashed var(--linha);border-radius:10px;font-size:13px;color:var(--creme-sec)}
+.concierge-anteriores{display:block;width:100%;margin-top:6px;padding:11px;border:1.5px dashed var(--linha);border-radius:10px;font-size:14px;color:var(--creme-sec)}
 .concierge-historico{opacity:.6;padding-bottom:10px;margin-bottom:4px;border-bottom:1.5px dashed var(--linha)}
 .foto-larga{margin:10px 0 0;border-radius:12px;overflow:hidden;border:1px solid rgba(252,223,192,.14)}
 .foto-larga img{display:block;width:100%;height:auto}
-.foto-larga figcaption{font-size:12px;color:var(--creme-fraco);padding:6px 10px;background:rgba(0,0,0,.35)}
+.foto-larga figcaption{font-size:14px;color:var(--creme-fraco);padding:6px 10px;background:rgba(0,0,0,.35)}
 .foto-card{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 
 /* ---------- Nome do participante ---------- */
 .campo-nome{width:100%;min-width:0;font:inherit;font-size:16px;color:var(--creme);background:rgba(0,0,0,.25);border:1.5px dashed var(--linha);border-radius:14px;padding:12px 14px;text-align:center}
 .campo-nome:focus{outline:none;border-color:var(--caramelo);border-style:solid}
-.link-teste{background:none;color:var(--creme-fraco);font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+.link-teste{display:inline-flex;align-items:center;min-height:44px;background:none;color:var(--creme-fraco);font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:4px 0}
 
 /* ---------- hotéis (Onde ficar) ---------- */
-.hotel-aviso{font-size:12.5px;line-height:1.45;color:var(--creme-sec);margin:8px 0 0;padding:9px 11px;border:1.5px dashed var(--linha);border-radius:10px;background:rgba(0,0,0,.2)}
+.hotel-aviso{font-size:14px;line-height:1.45;color:var(--creme-sec);margin:8px 0 0;padding:9px 11px;border:1.5px dashed var(--linha);border-radius:10px;background:rgba(0,0,0,.2)}
 .hotel-accor{border-color:var(--caramelo)}
 .selo-accor{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--couro-800);background:var(--caramelo);border-radius:999px;padding:4px 10px}
 .selo-ic{font-size:12px}
 .selo-ex{font-weight:600;text-transform:none;letter-spacing:0;background:rgba(0,0,0,.18);border-radius:999px;padding:1px 7px;color:var(--couro-800)}
 .cupom{display:flex;flex-direction:column;gap:3px;margin-top:10px;padding:9px 11px;border:1.5px dashed var(--caramelo);border-radius:10px;background:rgba(0,0,0,.22)}
-.cupom-cod{font-family:inherit;font-weight:700;letter-spacing:.08em;color:var(--caramelo-luz);font-size:13px}
-.cupom-txt{font-size:12px;color:var(--creme-fraco);line-height:1.4}
+.cupom-cod{font-family:inherit;font-weight:700;letter-spacing:.08em;color:var(--caramelo-luz);font-size:14px}
+.cupom-txt{font-size:14px;color:var(--creme-fraco);line-height:1.4}
+
+/* ---------- navegação dentro das telas ---------- */
+.indice{display:flex;flex-wrap:wrap;gap:10px 8px;margin-top:14px}
+.secao{scroll-margin-top:12px}
+.slot-botao{width:100%;text-align:left;align-items:center;cursor:pointer}
+.slot-botao .seta{flex:0 0 auto;font-size:24px;line-height:1;color:var(--caramelo-luz)}

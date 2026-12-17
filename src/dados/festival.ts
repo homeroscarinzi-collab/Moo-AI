@@ -29,11 +29,12 @@ export const PARTICIPANTE_TESTE = { nome: "Bruno Moo", primeiroNome: "Bruno" };
 
 export type PalcoId = "sertanejo" | "viola" | "rock" | "eletronico";
 
-export const PALCOS: Record<PalcoId, { nome: string; cor: string }> = {
-  sertanejo: { nome: "Palco Sertanejo", cor: "#C0863A" },
-  viola: { nome: "Palco Moda de Viola", cor: "#7A9A52" },
-  rock: { nome: "Rock in Moo", cor: "#C2501C" },
-  eletronico: { nome: "Tenda Eletrônica Red Bull", cor: "#487C94" },
+/** curto: nome usado nos filtros da Agenda, para os quatro palcos caberem na tela. */
+export const PALCOS: Record<PalcoId, { nome: string; curto: string; cor: string }> = {
+  sertanejo: { nome: "Palco Sertanejo", curto: "Sertanejo", cor: "#C0863A" },
+  viola: { nome: "Palco Moda de Viola", curto: "Viola", cor: "#7A9A52" },
+  rock: { nome: "Rock in Moo", curto: "Rock", cor: "#C2501C" },
+  eletronico: { nome: "Tenda Eletrônica Red Bull", curto: "Eletrônica", cor: "#487C94" },
 };
 
 export type Show = { id: string; palco: PalcoId; nome: string; ini: number; fim: number; confirmado?: boolean };
