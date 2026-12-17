@@ -9,8 +9,10 @@ O app do participante do **Mr. Moo Festival 2027** (22 de maio de 2027, São Jos
 - **Comida e bebida**: estações por categoria (Black Angus, peixes, burger, massas, vegetariano, vegano) e o open bar premium.
 - **Festival**: diversão, setores (Extraordinário, VIP, Mesas), regras e ingressos, links oficiais (WhatsApp, Instagram, Spotify, Ingresse) e parceiros.
 
+- **MOO Concierge**: botão "Pergunte" em todas as telas; responde sobre shows, comida, bebida, regras, ingressos e setores usando só os dados oficiais.
+
 ## Próximas telas (Fase 1)
-Mapa, MOO Concierge (IA), filas ao vivo, Onboarding de preferências e entrada pelo ingresso (depende da Ingresse).
+Mapa, Concierge com IA de verdade (precisa de servidor), filas ao vivo, Onboarding de preferências e entrada pelo ingresso (depende da Ingresse).
 
 ## Para ver no computador
 ```

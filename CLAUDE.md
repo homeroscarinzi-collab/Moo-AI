@@ -27,6 +27,10 @@ pessoa vê na tela.
 - Dados do festival ficam em `src/dados/festival.ts`. Trocar dados = mexer só ali.
 - Telas em `src/telas/`: BoasVindas, MeuMoo, Agenda, Comida, Festival. Visual (couro, caramelo, brasa) em `src/styles.css`.
 - Ainda sem servidor: favoritos ficam guardados no próprio celular.
+- MOO Concierge (botão "Pergunte" em todas as telas): `src/componentes/Concierge.tsx` (tela) e
+  `src/lib/concierge.ts` (respostas). Versão 1 sem IA externa: responde só com os dados de
+  `festival.ts`, nunca inventa preço nem informação. Para ligar uma IA de verdade depois, troque
+  a função `responder` por uma chamada a um servidor (a chave da IA nunca fica no app).
 
 ## Jeito de trabalhar
 - Uma tela ou mudança por vez. Rode `npm run build` antes de dizer que terminou.

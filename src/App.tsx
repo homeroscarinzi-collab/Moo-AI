@@ -6,6 +6,7 @@ import { MeuMoo } from "./telas/MeuMoo";
 import { Agenda } from "./telas/Agenda";
 import { Comida } from "./telas/Comida";
 import { Festival } from "./telas/Festival";
+import { Concierge } from "./componentes/Concierge";
 
 export type Aba = "inicio" | "agenda" | "comida" | "festival";
 const CHAVE_ENTROU = "mooai.entrou";
@@ -34,6 +35,8 @@ export default function App() {
         {entrou && aba === "comida" && <Comida />}
         {entrou && aba === "festival" && <Festival />}
       </main>
+
+      {entrou && <Concierge favs={favs} />}
 
       {entrou && (
         <nav className="nav">

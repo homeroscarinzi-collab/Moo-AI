@@ -41,7 +41,7 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .statusbar{display:flex;justify-content:space-between;align-items:center;padding:max(8px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-left,0px)) 4px max(16px,env(safe-area-inset-right,0px));font-size:12px;font-weight:600;color:var(--creme-sec);letter-spacing:.02em;flex:0 0 auto}
 
 /* ---------- área de conteúdo ---------- */
-.view{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:0 max(16px,env(safe-area-inset-left,0px)) 18px max(16px,env(safe-area-inset-right,0px))}
+.view{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:0 max(16px,env(safe-area-inset-left,0px)) 84px max(16px,env(safe-area-inset-right,0px))}
 .view::-webkit-scrollbar{width:0}
 
 /* ---------- tipografia ---------- */
@@ -135,3 +135,14 @@ h2.disp{font-size:19px;margin:0}
 .contagem .selo .n{font-size:28px}
 .em-breve{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--creme-fraco);margin-top:6px;display:block}
 .btn:disabled{opacity:.45;cursor:default}
+
+/* ---------- MOO Concierge ---------- */
+.concierge-botao{position:absolute;right:14px;bottom:74px;z-index:5;display:flex;align-items:center;gap:7px;background:var(--azul);color:#0F1E25;font-weight:700;font-size:13.5px;border-radius:999px;padding:11px 16px 11px 13px;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.concierge-botao svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.concierge-painel{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;background-color:var(--couro-900);background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px);background-size:7px 7px}
+.concierge-topo{display:flex;justify-content:space-between;align-items:center;padding:max(14px,env(safe-area-inset-top,0px)) 16px 12px;border-bottom:1.5px dashed var(--linha)}
+.concierge-avatar{width:34px;height:34px;border-radius:50%;background:var(--azul);color:#0F1E25;display:flex;align-items:center;justify-content:center;font-family:var(--d);font-size:13px}
+.concierge-fechar{font-size:26px;line-height:1;color:var(--creme-sec);width:40px;height:40px}
+.concierge-conversa{flex:1;overflow-y:auto;padding:8px 16px 4px}
+.concierge-link{display:block;margin-top:8px;font-weight:600;color:var(--azul-luz);text-decoration:none}
+.concierge-painel .composer{margin-bottom:max(12px,env(safe-area-inset-bottom,0px))!important}

@@ -81,7 +81,7 @@ export function MeuMoo({ favs, irPara }: Props) {
           </button>
         ))}
       </div>
-      <p style={{ fontSize: 11.5, color: "var(--creme-fraco)", margin: "14px 0 0" }}>Em breve: mapa e o MOO Concierge com IA.</p>
+      <p style={{ fontSize: 11.5, color: "var(--creme-fraco)", margin: "14px 0 0" }}>Dúvidas? Toque em "Pergunte" e fale com o MOO Concierge. Em breve: o mapa do festival.</p>
     </div>
   );
 }

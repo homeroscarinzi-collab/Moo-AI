@@ -1,0 +1,207 @@
+// MOO Concierge, versão 1: responde SÓ com o que está em src/dados/festival.ts.
+// Não usa IA externa ainda (sem servidor, sem chave, sem custo). Quando houver servidor,
+// a função `responder` pode ser trocada por uma chamada a um modelo de IA, mantendo a tela.
+
+import {
+  BEBIDAS, CATEGORIAS, DIVERSAO, ESTACOES, FESTIVAL, LINKS, PALCOS, PARCEIROS,
+  REGRAS, REGRAS_INGRESSO, SETORES, SHOWS, type Categoria, type PalcoId, type Show,
+} from "../dados/festival";
+import { conflitos } from "./favoritos";
+import { faltaParaFestival, hora, minutoDoFestival } from "./tempo";
+
+export type Resposta = { texto: string; link?: { nome: string; url: string } };
+
+export const SUGESTOES = [
+  "Que horas é o Leonardo?",
+  "Tem opção vegana?",
+  "O que tem no open bar?",
+  "Posso sair e voltar?",
+  "Qual a diferença do VIP?",
+  "O que tem pra fazer além dos shows?",
+];
+
+/** minúsculas e sem acento */
+function norm(s: string) {
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9& ]/g, " ");
+}
+const tem = (t: string, ...palavras: string[]) => palavras.some((p) => t.includes(p));
+const lista = (itens: string[]) =>
+  itens.length <= 1 ? itens.join("") : itens.slice(0, -1).join(", ") + " e " + itens[itens.length - 1];
+
+const AVISO_HORARIO = "Esse horário ainda é provisório, até o festival divulgar a programação oficial.";
+
+function descreverShow(s: Show) {
+  return `${s.nome} ${s.nome.includes("&") ? "tocam" : "toca"} no ${PALCOS[s.palco].nome}, das ${hora(s.ini)} às ${hora(s.fim)}.`;
+}
+
+function acharShow(t: string): Show | undefined {
+  return SHOWS.find((s) => {
+    const n = norm(s.nome).replace(/&/g, " ").replace(/\s+/g, " ").trim();
+    if (t.includes(n)) return true;
+    // "jorge e mateus", "jorge mateus", só "leonardo"
+    const partes = n.split(" ").filter((p) => p.length > 3 && !["palco", "do", "da", "de"].includes(p));
+    return partes.length > 0 && partes.every((p) => t.includes(p));
+  });
+}
+
+function acharPalco(t: string): PalcoId | undefined {
+  if (tem(t, "rock")) return "rock";
+  if (tem(t, "eletronic", "red bull", "redbull", "tenda")) return "eletronico";
+  if (tem(t, "viola")) return "viola";
+  if (tem(t, "sertanej")) return "sertanejo";
+  return undefined;
+}
+
+const PALAVRAS_COMIDA: [Categoria, string[]][] = [
+  ["vegan", ["vegan"]],
+  ["veget", ["vegetarian", "sem carne"]],
+  ["peixes", ["peixe", "salmao", "pirarucu", "frutos do mar"]],
+  ["burger", ["burger", "hamburg", "lanche"]],
+  ["massas", ["massa", "macarrao", "nhoque", "rondelli"]],
+  ["suinos", ["porco", "suin", "leitao", "pancetta", "linguica"]],
+  ["acomp", ["acompanhamento", "farofa", "pao de alho", "vinagrete"]],
+  ["angus", ["angus", "picanha", "tomahawk", "chorizo", "t bone", "tbone", "costela", "brisket", "carne", "corte"]],
+];
+
+export function responder(pergunta: string, favs: string[], agora = new Date()): Resposta {
+  const t = " " + norm(pergunta) + " ";
+
+  // 1. Preço: o festival é all inclusive e o app nunca mostra valores.
+  if (tem(t, "preco", "quanto custa", "quanto e", "valor", "pagar", "pago", "cobrad", "gratis", "de graca")) {
+    return {
+      texto: "Dentro do festival você não paga nada: é all inclusive, com comida, open bar premium e shows incluídos no ingresso. O app não mostra valores de ingresso nem de setores. Para ver isso, consulte a Ingresse, que é o único canal oficial de venda.",
+      link: LINKS.find((l) => l.nome === "Comprar ingresso"),
+    };
+  }
+
+  // 2. Show específico
+  const show = acharShow(t);
+  if (show) {
+    const confirmado = show.confirmado ? "Show confirmado pelo festival. " : "";
+    return { texto: `${confirmado}${descreverShow(show)} ${AVISO_HORARIO}` };
+  }
+
+  // 3. Meus favoritos e conflitos
+  if (tem(t, "meus shows", "minha agenda", "favorit", "conflit", "meu dia")) {
+    const meus = SHOWS.filter((s) => favs.includes(s.id)).sort((a, b) => a.ini - b.ini);
+    if (!meus.length) return { texto: "Você ainda não favoritou nenhum show. Na aba Agenda, toque no coração dos shows que quer ver e eu aviso se dois se cruzarem." };
+    const c = conflitos(favs);
+    const base = `Você marcou ${meus.length} show${meus.length > 1 ? "s" : ""}: ${lista(meus.map((s) => `${s.nome} às ${hora(s.ini)}`))}.`;
+    return { texto: c.length ? `${base} Atenção: ${c[0][0].nome} e ${c[0][1].nome} tocam ao mesmo tempo.` : `${base} Nenhum deles se cruza.` };
+  }
+
+  // 4. O que está tocando agora / próximo
+  if (tem(t, "agora", "tocando", "proximo show", "o que tem pra ver")) {
+    const m = minutoDoFestival(agora);
+    if (m === null) {
+      const f = faltaParaFestival(agora);
+      return { texto: f.comecou ? "O festival já terminou. Obrigado por ter vindo!" : `O festival ainda não começou: faltam ${f.dias} dias. No dia 22 de maio, entre 13h e 19h, eu te digo o que está tocando em cada palco.` };
+    }
+    const tocando = SHOWS.filter((s) => s.ini <= m && s.fim > m);
+    return { texto: tocando.length ? `Agora: ${lista(tocando.map((s) => `${s.nome} (${PALCOS[s.palco].nome})`))}.` : "Neste momento nenhum palco está com show. Aproveite para comer!" };
+  }
+
+  // 5. Palco
+  const palco = acharPalco(t);
+  if (palco && !tem(t, "bebida", "drink")) {
+    const shows = SHOWS.filter((s) => s.palco === palco).sort((a, b) => a.ini - b.ini);
+    return { texto: `No ${PALCOS[palco].nome}: ${lista(shows.map((s) => `${s.nome} às ${hora(s.ini)}`))}. A programação ainda é provisória, exceto os nomes confirmados.` };
+  }
+
+  // 6. Shows em geral / line-up
+  if (!tem(t, "alem", "fazer") && tem(t, "show", "atrac", "tocar", "quem vai", "quem canta", "line up", "lineup", "artista", "cantor", "banda", "palco")) {
+    const conf = SHOWS.filter((s) => s.confirmado).map((s) => s.nome);
+    return { texto: `Confirmados pelo festival: ${lista(conf)}. São quatro palcos tocando ao mesmo tempo: ${lista(Object.values(PALCOS).map((p) => p.nome))}. A programação completa de 2027 ainda não foi divulgada. Veja tudo na aba Agenda.` };
+  }
+
+  // 7. Bebidas
+  if (tem(t, "bebida", "beber", "drink", "open bar", "bar ", "bares", "cerveja", "chopp", "heineken", " gin ", "beefeater", "vodka", "absolut", "whisky", "uisque", "chivas", "campari", "red bull", "refri", "suco", " agua ", "alcool")) {
+    let intro = "";
+    if (tem(t, "sem alcool", "zero", "0 0")) intro = "Sim, tem Heineken 0.0, além de refrigerante, suco e água. ";
+    else if (tem(t, " gin ")) intro = "Sim, tem gin: Beefeater e Beefeater Pink. ";
+    else if (tem(t, "whisky", "uisque")) intro = "Sim, tem whisky: Chivas. ";
+    else if (tem(t, "vodka")) intro = "Sim, tem vodka: Absolut. ";
+    else {
+      const marca = BEBIDAS.find((b) => t.includes(" " + norm(b).trim()));
+      if (marca) intro = `Sim, tem ${marca}. `;
+    }
+    if (intro) return { texto: `${intro}Está tudo incluído no open bar premium, com mais de 200 metros de bares.` };
+    return { texto: `O open bar premium está incluído e tem ${lista(BEBIDAS)}. São mais de 200 metros de bares.` };
+  }
+
+  // 8. Comida: prato específico primeiro, depois categoria
+  const PRATOS = ["picanha", "tomahawk", "chorizo", "t bone", "costela", "brisket", "leitao", "pancetta", "nhoque", "rondelli", "farofa", "palmito", "cogumelo", "salmao", "pirarucu"];
+  const prato = PRATOS.find((p) => t.includes(p));
+  if (prato) {
+    const est = ESTACOES.filter((e) => norm(e.prato).includes(prato));
+    if (est.length) return { texto: `Sim: ${lista(est.map((e) => `${e.prato} na estação ${e.nome}`))}. Tudo incluído no ingresso. O nome da estação ainda é um exemplo até o festival divulgar a lista oficial.` };
+  }
+  for (const [cat, palavras] of PALAVRAS_COMIDA) {
+    if (tem(t, ...palavras)) {
+      const est = ESTACOES.filter((e) => e.cat.includes(cat));
+      const rotulo = CATEGORIAS.find(([c]) => c === cat)![1];
+      const nome = cat === "angus" ? rotulo : rotulo.toLowerCase();
+      return { texto: `Sim, tem ${nome}: ${lista(est.map((e) => `${e.prato} (${e.nome})`))}. Os nomes das estações ainda são exemplos até o festival divulgar a lista oficial. Veja na aba Comida.` };
+    }
+  }
+  if (tem(t, "comida", "comer", "fome", "churrasco", "cardapio", "prato", "food")) {
+    return { texto: `É open food, tudo incluído: cortes Black Angus como picanha, tomahawk, chorizo e T-bone, além de peixes, burger, massas, acompanhamentos e opções vegetarianas e veganas. Veja na aba Comida.` };
+  }
+
+  // 9. Regras
+  if (tem(t, "idade", "menor", "filho", "filha", "crianca", "adolescente", " 18", "anos")) {
+    return { texto: REGRAS[0].titulo + ". " + REGRAS[0].texto };
+  }
+  if (tem(t, "sair", "reentrada", "voltar", "entrar de novo", "entrar novamente")) {
+    return { texto: "Não é permitido sair e entrar novamente. Depois que você sai, não volta mais naquele dia." };
+  }
+  if (tem(t, "documento", "rg", "identidade", "cnh")) {
+    return { texto: "É obrigatório apresentar documento oficial com foto na entrada." };
+  }
+  if (tem(t, "meia")) return { texto: REGRAS_INGRESSO[0].titulo + ". " + REGRAS_INGRESSO[0].texto };
+  if (tem(t, "transfer", "convidado", "amigo", "nome no ingresso", "outra pessoa")) {
+    return { texto: REGRAS_INGRESSO[2].texto + " A transferência é feita na própria Ingresse.", link: LINKS.find((l) => l.nome === "Comprar ingresso") };
+  }
+  if (tem(t, "ingresso", "comprar", "ingresse", "bilhete")) {
+    return { texto: REGRAS_INGRESSO[1].texto, link: LINKS.find((l) => l.nome === "Comprar ingresso") };
+  }
+
+  // 10. Setores
+  if (tem(t, "vip", "mesa", "setor", "extraordinario", "camarote", "diferenca")) {
+    return { texto: SETORES.map((s) => `${s.nome}: ${lista(s.itens.map((i) => (/^(Rock|Moo)/.test(i) ? i : i.charAt(0).toLowerCase() + i.slice(1))))}.`).join(" ") };
+  }
+
+  // 11. Diversão
+  if (tem(t, "balao", "roda", "tirolesa", "divers", "brinquedo", "atividade", "fazer", "ativac")) {
+    return { texto: `Além dos shows e da comida, tem ${lista(DIVERSAO.map((d) => d.nome))}. Tudo incluído no ingresso.` };
+  }
+
+  // 12. Data, horário e local
+  if (tem(t, "quando", "data", "dia ", "que horas", "horario", "comeca", "termina", "acaba", "abre", "fecha", "onde e", "local", "cidade", "endereco")) {
+    const f = faltaParaFestival(agora);
+    return { texto: `O festival é num único dia: sábado, 22 de maio de 2027, das 13h às 19h, em ${FESTIVAL.cidade.replace(" · ", ", ")}.${f.comecou ? "" : ` Faltam ${f.dias} dias.`}` };
+  }
+
+  // 13. Mapa e estrutura
+  if (tem(t, "banheiro", "estaciona", "mapa", "onde fica", "posto medico", "ambulancia")) {
+    return { texto: "O mapa do festival entra no app quando o Mr. Moo divulgar a planta oficial. O que já sei: o setor Moo VIP tem entrada e estacionamento separados, e o VIP e as Mesas têm banheiros de luxo." };
+  }
+
+  // 14. Contato e redes
+  if (tem(t, "whats", "contato", "falar com", "atendimento", "telefone", "duvida")) {
+    return { texto: "Para falar com a organização, use o WhatsApp oficial do festival.", link: LINKS.find((l) => l.nome.startsWith("WhatsApp")) };
+  }
+  if (tem(t, "instagram", "insta", "rede social")) return { texto: "O Instagram oficial é @mrmoofestival.", link: LINKS.find((l) => l.nome === "Instagram") };
+  if (tem(t, "spotify", "playlist", "musica")) return { texto: "Tem a playlist oficial no Spotify para entrar no clima.", link: LINKS.find((l) => l.nome.includes("Spotify")) };
+
+  // 15. Reconhecimento e parceiros
+  if (tem(t, "guinness", "recorde", "maior churrasco")) return { texto: PARCEIROS[0].texto };
+  if (tem(t, "stock car", "vicar", "parceir", "patrocin")) return { texto: PARCEIROS.map((p) => p.texto).join(" ") };
+
+  // 16. Saudação
+  if (tem(t, " oi ", " ola ", "bom dia", "boa tarde", "boa noite", " e ai ")) {
+    return { texto: "Oi! Eu sou o MOO Concierge. Pergunte sobre shows, comida, bebida, regras ou setores do festival." };
+  }
+
+  return { texto: "Ainda não sei responder isso. Posso ajudar com horários dos shows, comida e bebida, regras do festival, ingressos e setores. Se for outra coisa, o WhatsApp oficial do festival responde.", link: LINKS.find((l) => l.nome.startsWith("WhatsApp")) };
+}
