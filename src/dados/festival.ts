@@ -105,9 +105,13 @@ export const BEBIDAS = [
 // ---------------------------------------------------------------------------
 // FESTIVAL: diversão, setores, links e parceiros (site oficial, sem preços).
 
-export const DIVERSAO = [
-  { nome: "Balão", texto: "Subida de balão sobre o festival." },
-  { nome: "Roda-gigante", texto: "Vista do alto da cidade do churrasco." },
+// Fotos: publicadas pelo próprio festival em mrmoofestival.com (edições anteriores).
+// Para a versão final, pedir ao Mr. Moo autorização e as fotos em alta qualidade.
+export const FOTO_DIVERSAO = { arquivo: "fotos/diversao-panorama.jpg", legenda: "Balões, roda-gigante e bares numa edição anterior. Foto: Mr. Moo Festival." };
+
+export const DIVERSAO: { nome: string; texto: string; foto?: string }[] = [
+  { nome: "Balão", texto: "Subida de balão sobre o festival.", foto: "fotos/balao.jpg" },
+  { nome: "Roda-gigante", texto: "Vista do alto da cidade do churrasco.", foto: "fotos/roda-gigante.jpg" },
   { nome: "Tirolesa", texto: "Travessia pelo alto do festival." },
   { nome: "Rock in Moo", texto: "O palco de rock do festival." },
   { nome: "Tenda Eletrônica Red Bull", texto: "Música eletrônica na tenda da Red Bull." },

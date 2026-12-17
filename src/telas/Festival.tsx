@@ -1,4 +1,4 @@
-import { DIVERSAO, LINKS, ONDE_FICAR, PARCEIROS, REGRAS, REGRAS_INGRESSO, SETORES } from "../dados/festival";
+import { DIVERSAO, FOTO_DIVERSAO, LINKS, ONDE_FICAR, PARCEIROS, REGRAS, REGRAS_INGRESSO, SETORES } from "../dados/festival";
 
 function Regras({ lista }: { lista: typeof REGRAS }) {
   return (
@@ -18,11 +18,18 @@ export function Festival() {
 
       <div className="rule" />
       <div className="eyebrow">Diversão</div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 9, marginTop: 10 }}>
+      <figure className="foto-larga">
+        <img src={`${import.meta.env.BASE_URL}${FOTO_DIVERSAO.arquivo}`} alt="Balões, roda-gigante e a área de bares do festival" loading="lazy" />
+        <figcaption>{FOTO_DIVERSAO.legenda}</figcaption>
+      </figure>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 9, marginTop: 10 }}>
         {DIVERSAO.map((d) => (
-          <div key={d.nome} className="stitch" style={{ padding: "12px 10px", background: "rgba(0,0,0,.22)" }}>
-            <div className="disp" style={{ fontSize: 18, color: "var(--caramelo-luz)" }}>{d.nome}</div>
-            <div style={{ fontSize: 11.5, color: "var(--creme-fraco)", marginTop: 5, lineHeight: 1.35 }}>{d.texto}</div>
+          <div key={d.nome} className="stitch" style={{ overflow: "hidden", background: "rgba(0,0,0,.22)" }}>
+            {d.foto && <img className="foto-card" src={`${import.meta.env.BASE_URL}${d.foto}`} alt={d.nome} loading="lazy" />}
+            <div style={{ padding: "10px 10px 12px" }}>
+              <div className="disp" style={{ fontSize: 18, color: "var(--caramelo-luz)" }}>{d.nome}</div>
+              <div style={{ fontSize: 11.5, color: "var(--creme-fraco)", marginTop: 5, lineHeight: 1.35 }}>{d.texto}</div>
+            </div>
           </div>
         ))}
       </div>
