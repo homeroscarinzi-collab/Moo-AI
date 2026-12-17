@@ -95,7 +95,7 @@ export const BASE: Entrada[] = [
 
   // ---------- TRANSPORTE ----------
   {
-    chaves: ["transporte", "como chegar", "uber", "99", "taxi", "onibus", "van", "excursao", "carro", "estacionamento", "estacionar", "carona", "ir embora", "voltar pra casa", "voltar para casa"],
+    chaves: ["transporte", "como chegar", "uber", "99", "taxi", "onibus", "van", "excursao", "carro", "estacionamento", "estacionar", "estaciono", "carona", "ir embora", "voltar pra casa", "voltar para casa"],
     resposta: "O festival ainda não divulgou o plano de transporte e estacionamento de 2027. O que já se sabe: o setor Moo VIP tem entrada e estacionamento separados.\n\nDuas dicas: o open bar é liberado, então se for beber não dirija e combine antes a volta (táxi, aplicativo ou alguém que não vai beber). E como não dá para sair e voltar, chegue com tudo de que precisa.",
     link: "whatsapp",
   },

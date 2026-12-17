@@ -82,7 +82,7 @@ const CHAVE_SETOR = "mooai.setor";
 const NOME_SETOR: Record<number, string> = { 1: "MOO Extraordinário", 2: "MOO VIP", 3: "Mesas MOO" };
 // [palavras, benefício, setor mínimo (2 = VIP, 3 = Mesas), tipo]
 const BENEFICIOS: [string[], string, number, "est" | "ban" | "ent" | ""][] = [
-  [["estacionamento", "estacionar"], "o estacionamento VIP", 2, "est"],
+  [["estacionamento", "estacionar", "estaciono", "parar o carro"], "o estacionamento VIP", 2, "est"],
   [["banheiro"], "os banheiros de luxo", 2, "ban"],
   [["entrada vip", "entrada separada", "entrada exclusiva"], "a entrada VIP", 2, "ent"],
   [["espaco exclusivo", "area vip", "area exclusiva", "espaco vip"], "o espaço exclusivo", 2, ""],
@@ -121,11 +121,16 @@ function setorDito(t: string): number {
 function sobreBeneficio(t: string): Resposta | undefined {
   const b = BENEFICIOS.find(([chaves]) => tem(t, ...chaves));
   if (!b) return undefined;
+  // "Como chegar e estacionar?" é pergunta de transporte, não de setor: deixa a base local responder.
+  if (b[3] === "est" && !tem(t, " vip", "setor", "extraordinario", "mesa") && tem(t, "chegar", "transporte", "uber", "taxi", "onibus", " van ", "carro", "excurs", "ir ao", "ir para")) return undefined;
   const [, nome, min, tipo] = b;
   const setor = setorDito(t) || Number(ler(CHAVE_SETOR)) || 0;
   const onde = tipo === "ban" ? " A localização dos banheiros entra no app com a planta oficial."
     : tipo === "est" || tipo === "ent" ? " O local exato entra no app com a planta oficial." : "";
-  if (!setor) return { texto: `${maiuscula(nome)} ${verboSer(nome)} ${deSetor(min)}. Para responder pelo seu ingresso, me diga o setor dele: MOO Extraordinário, MOO VIP ou Mesas MOO.${onde}` };
+  if (!setor) {
+    const extra = tipo === "est" ? " Para o MOO Extraordinário, o festival ainda não divulgou o estacionamento." : "";
+    return { texto: `${maiuscula(nome)} ${verboSer(nome)} ${deSetor(min)}.${extra} Para responder pelo seu ingresso, me diga o setor dele: MOO Extraordinário, MOO VIP ou Mesas MOO.${onde}` };
+  }
   if (setor >= min) return { texto: `Sim. Seu ingresso ${NOME_SETOR[setor]} inclui ${nome}.${onde}` };
   return {
     texto: `Seu ingresso ${NOME_SETOR[setor]} não inclui ${nome}, que ${verboSer(nome)} ${deSetor(min)}.${tipo === "est" ? " O festival ainda não divulgou o estacionamento para o MOO Extraordinário." : onde} Para trocar de setor, consulte o canal de vendas. Eu não confirmo disponibilidade nem preço.`,
