@@ -81,7 +81,7 @@ export function Festival() {
       {HOTEIS.map((h) => (
         <div key={h.nome} className={h.accor ? "card card-pad hotel hotel-accor" : "card card-pad hotel"} style={{ marginTop: 10 }}>
           {h.accor && (
-            <div className="selo-accor" aria-label="Accor preferencial, exemplo">
+            <div className="selo-accor">
               <span className="selo-ic" aria-hidden="true">★</span> Accor preferencial <span className="selo-ex">exemplo</span>
             </div>
           )}
@@ -96,7 +96,7 @@ export function Festival() {
           )}
           <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
             <a className="chip" href={h.site} target="_blank" rel="noopener noreferrer">Site do hotel ↗</a>
-            <a className="chip" href={linkMapa(h.nome, `${h.endereco}, ${h.cidade}`)} target="_blank" rel="noopener noreferrer">Ver no mapa ↗</a>
+            <a className="chip" href={linkMapa(h.nome, `${h.endereco.replace(/\s*\(.*\)/, "")}, ${h.cidade}`)} target="_blank" rel="noopener noreferrer">Ver no mapa ↗</a>
           </div>
         </div>
       ))}
