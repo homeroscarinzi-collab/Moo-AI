@@ -11,11 +11,15 @@ import { BASE } from "../dados/perguntas";
 import { conflitos } from "./favoritos";
 import { faltaParaFestival, hora, minutoDoFestival } from "./tempo";
 import { gravar, ler } from "./guardar";
+import { foraDoEvento, ondeForaDoApp, roteiro, SO_O_FESTIVAL } from "./roteiro";
+import { lista, norm, tem } from "./texto";
 
 export type Resposta = { texto: string; link?: { nome: string; url: string } };
 
 export const SUGESTOES = [
   "Que horas é o Leonardo?",
+  "O que fazer depois do show?",
+  "Qual show você recomenda?",
   "Tem opção vegana?",
   "O que tem no open bar?",
   "Posso sair e voltar?",
@@ -25,15 +29,6 @@ export const SUGESTOES = [
   "Tem hotel perto?",
   "O que está incluso no ingresso?",
 ];
-
-/** minúsculas e sem acento */
-function norm(s: string) {
-  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9& ]/g, " ");
-}
-/** Cada palavra-chave casa no começo de uma palavra da pergunta ("rg" não casa com "carga"). */
-const tem = (t: string, ...palavras: string[]) => palavras.some((p) => t.includes(p.startsWith(" ") ? p : " " + p));
-const lista = (itens: string[]) =>
-  itens.length <= 1 ? itens.join("") : itens.slice(0, -1).join(", ") + " e " + itens[itens.length - 1];
 
 const AVISO_HORARIO = "Os horários ainda são exemplos, até o festival divulgar a programação oficial.";
 const naNo = (palco: PalcoId, maiuscula = false) => (PALCOS[palco].nome.startsWith("Tenda") ? (maiuscula ? "Na" : "na") : maiuscula ? "No" : "no");
@@ -140,7 +135,7 @@ function sobreBeneficio(t: string): Resposta | undefined {
 }
 
 /** Respostas que vêm antes de tudo: privacidade, saudação curta, emergência, setor e o que o festival não divulgou. */
-function regrasPrimeiro(t: string): Resposta | undefined {
+function regrasPrimeiro(t: string, favs: string[]): Resposta | undefined {
   const whats = LINKS.find((l) => l.nome.startsWith("WhatsApp"));
   const ingresse = LINKS.find((l) => l.nome === "Comprar ingresso");
   if (tem(t, "privacidade", "meus dados", "lgpd", "apagar dados", "apagar meus", "apagar a conversa", "apagar conversa"))
@@ -167,9 +162,14 @@ function regrasPrimeiro(t: string): Resposta | undefined {
       return { texto: `Anotado: seu ingresso é ${NOME_SETOR[setor]}. Ele inclui ${lista(s.itens.map((i) => (/^(Rock|MOO)/.test(i) ? i : i.charAt(0).toLowerCase() + i.slice(1))))}.` };
     }
   }
+  // Roteiro: depois do show ou do festival, recomendação, entre shows, antes, sexta e domingo, lugares e hotéis pelo nome
+  const doRoteiro = roteiro(t, favs, acharShows);
+  if (doRoteiro) return doRoteiro;
   if (tem(t, "steakhouse", "restaurante do mr", "restaurante mr", "restaurante do moo", "turis", "passeio na cidade", "passeios na cidade", "passear na cidade", "passear em sao jose", "conhecer a cidade", "conhecer sao jose", "visitar sao jose", "o que fazer em sao jose", "o que fazer na cidade", "o que visitar"))
     return { texto: "Na aba Conhecer tem o Mr. Moo Steakhouse, o restaurante do Mr. Moo, e passeios em São José dos Campos com endereço e horário: Parque da Cidade, Vicentina Aranha, Santos Dumont, Memorial Aeroespacial e outros. O festival não tem reentrada, então os passeios ficam para antes ou depois.", link: RESTAURANTE_MR_MOO.instagram };
-  if (tem(t, "onde fica ", "onde e ", "onde esta", "onde tem", "localiza", "como acho", "como encontro") && !tem(t, "festival", "evento"))
+  if (tem(t, "onde fica ", "onde e ", "onde esta", "onde tem", "localiza", "como acho", "como encontro") && !tem(t, "festival", "evento") && ondeForaDoApp(t))
+    return { texto: `${SO_O_FESTIVAL} Sobre isso, não tenho informação.` };
+  if (tem(t, "onde fica ", "onde e ", "onde esta", "onde tem", "localiza", "como acho", "como encontro") && !tem(t, "festival", "evento", "hotel", "hoteis", "hosped", "sao jose", "jacarei", "cidade"))
     return { texto: "O mapa do festival entra no app quando o Mr. Moo divulgar a planta oficial. Por enquanto não sei onde ficam palcos, estações e serviços." };
   return undefined;
 }
@@ -189,8 +189,12 @@ function buscarNaBase(t: string): Resposta | undefined {
 export function responder(pergunta: string, favs: string[], agora = new Date()): Resposta {
   const t = " " + norm(pergunta).replace(/\s+/g, " ").trim() + " ";
 
-  // 0. Privacidade, emergência, setor e o que o festival ainda não divulgou
-  const primeiro = regrasPrimeiro(t);
+  // 0. Pergunta claramente fora do festival (outros assuntos, outras cidades)
+  const fora = foraDoEvento(t);
+  if (fora) return fora;
+
+  // 0b. Privacidade, emergência, setor, roteiro e o que o festival ainda não divulgou
+  const primeiro = regrasPrimeiro(t, favs);
   if (primeiro) return primeiro;
 
   // 1. Preço: o festival é all inclusive e o app nunca mostra valores.
@@ -347,5 +351,5 @@ export function responder(pergunta: string, favs: string[], agora = new Date()):
     return { texto: "Oi! Eu sou o MOO Concierge. Pergunte sobre shows, comida, bebida, regras ou setores do festival." };
   }
 
-  return { texto: "Ainda não sei responder isso. Posso ajudar com horários dos shows, comida e bebida, regras do festival, ingressos e setores. Se for outra coisa, o WhatsApp oficial do festival responde.", link: LINKS.find((l) => l.nome.startsWith("WhatsApp")) };
+  return { texto: `Não encontrei isso nas informações do festival. ${SO_O_FESTIVAL} Se for uma dúvida sobre o festival, o WhatsApp oficial responde.`, link: LINKS.find((l) => l.nome.startsWith("WhatsApp")) };
 }
