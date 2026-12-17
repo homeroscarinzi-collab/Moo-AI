@@ -54,7 +54,7 @@ export function Agenda({ favs, alternar }: Props) {
               <div className="hora">{hora(s.ini)}</div>
               <div className="meio">
                 <div className="nome">
-                  {s.nome} {agora && <span className="tag t-agora" style={{ verticalAlign: 2 }}>agora</span>}
+                  {s.nome} {s.confirmado && <span className="tag t-ok" style={{ verticalAlign: 2 }}>confirmado</span>} {agora && <span className="tag t-agora" style={{ verticalAlign: 2 }}>agora</span>}
                 </div>
                 <div className="palco">
                   <span style={{ display: "inline-block", width: 7, height: 7, borderRadius: "50%", background: PALCOS[s.palco].cor, marginRight: 5, verticalAlign: 1 }} />

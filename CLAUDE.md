@@ -10,15 +10,18 @@ pessoa vê na tela.
 - Proibida a entrada de menores de 18 anos.
 - Não é permitido sair e entrar novamente.
 - Participante de teste: **Bruno Moo**. Nunca usar nomes de pessoas reais como dado de teste.
-- Line-up de 2027 não anunciado: atrações são fictícias, exceto Jorge & Mateus (visto no
-  Instagram do festival, a confirmar). Não inventar nomes de artistas reais.
+- Line-up: só Jorge & Mateus e Leonardo são confirmados (site oficial). Os horários deles,
+  as demais atrações e os nomes dos palcos são fictícios/provisórios. Não inventar nomes de
+  artistas reais.
+- Fonte oficial dos dados: mrmoofestival.com. Ingresso só pela Ingresse; nunca mostrar preço
+  de setor (Extraordinário, VIP, Mesas).
 - "Amag.AI" não existe e nunca deve aparecer.
 
 ## Como o projeto é feito
 - PWA (abre por link e vira ícone no celular), não app de loja.
 - React + TypeScript + Vite. `npm run dev` para ver, `npm run build` para gerar a pasta `dist/`.
 - Dados do festival ficam em `src/dados/festival.ts`. Trocar dados = mexer só ali.
-- Cada tela é um arquivo em `src/telas/`. Visual (couro, caramelo, brasa) em `src/styles.css`.
+- Telas em `src/telas/`: BoasVindas, MeuMoo, Agenda, Comida, Festival. Visual (couro, caramelo, brasa) em `src/styles.css`.
 - Ainda sem servidor: favoritos ficam guardados no próprio celular.
 
 ## Jeito de trabalhar

@@ -1,9 +1,10 @@
+import type { Aba } from "../App";
 import { PALCOS, PARTICIPANTE_TESTE, SHOWS } from "../dados/festival";
 import { conflitos } from "../lib/favoritos";
 import { faltaParaFestival, hora, minutoDoFestival } from "../lib/tempo";
 import { useAgora } from "../lib/useAgora";
 
-type Props = { favs: string[]; irPara: (aba: "agenda") => void };
+type Props = { favs: string[]; irPara: (aba: Aba) => void };
 
 export function MeuMoo({ favs, irPara }: Props) {
   const agora = useAgora();
@@ -68,15 +69,16 @@ export function MeuMoo({ favs, irPara }: Props) {
       )}
 
       <div className="rule" />
-      <div className="eyebrow">Em breve no app</div>
+      <div className="eyebrow">Atalhos</div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 9, marginTop: 10 }}>
-        {[["Comida", "Estações e bares"], ["Mapa", "Onde fica o quê"], ["Concierge", "Pergunte à IA"]].map(([t, sub]) => (
-          <div key={t} className="stitch" style={{ padding: "13px 8px", textAlign: "center", background: "rgba(0,0,0,.22)" }}>
+        {([["comida", "Comida", "Estações e bares"], ["festival", "Diversão", "Balão, roda, tirolesa"], ["festival", "Setores", "Extra, VIP, Mesas"]] as [Aba, string, string][]).map(([aba, t, sub]) => (
+          <button key={t} className="stitch" onClick={() => irPara(aba)} style={{ padding: "13px 8px", textAlign: "center", background: "rgba(0,0,0,.22)" }}>
             <div className="disp" style={{ fontSize: 13, color: "var(--caramelo-luz)" }}>{t}</div>
             <div style={{ fontSize: 10.5, color: "var(--creme-fraco)", marginTop: 4, lineHeight: 1.3 }}>{sub}</div>
-          </div>
+          </button>
         ))}
       </div>
+      <p style={{ fontSize: 11.5, color: "var(--creme-fraco)", margin: "14px 0 0" }}>Em breve: mapa e o MOO Concierge com IA.</p>
     </div>
   );
 }

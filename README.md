@@ -5,10 +5,12 @@ O app do participante do **Mr. Moo Festival 2027** (22 de maio de 2027, São Jos
 ## O que já existe
 - **Boas-vindas**: contagem regressiva, regras do festival e entrada como participante de teste (Bruno Moo).
 - **Meu MOO**: primeiro show favorito, aviso de conflito de horário e a lista dos seus shows.
-- **Agenda**: os quatro palcos, com filtro por palco e botão de favoritar.
+- **Agenda**: os quatro palcos, com filtro por palco e botão de favoritar. Leonardo e Jorge & Mateus marcados como confirmados.
+- **Comida e bebida**: estações por categoria (Black Angus, peixes, burger, massas, vegetariano, vegano) e o open bar premium.
+- **Festival**: diversão, setores (Extraordinário, VIP, Mesas), regras e ingressos, links oficiais (WhatsApp, Instagram, Spotify, Ingresse) e parceiros.
 
 ## Próximas telas (Fase 1)
-Comida, Mapa, MOO Concierge (IA), Favoritos completos, Onboarding de preferências e entrada pelo ingresso (depende da Ingresse).
+Mapa, MOO Concierge (IA), filas ao vivo, Onboarding de preferências e entrada pelo ingresso (depende da Ingresse).
 
 ## Para ver no computador
 ```
