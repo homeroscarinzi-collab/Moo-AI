@@ -61,7 +61,7 @@ export function Instalar({ podeFechar = true }: { podeFechar?: boolean }) {
         {iphone ? (
           <>
             <p style={{ fontSize: 13.5, lineHeight: 1.5, margin: "8px 0 0", color: "var(--creme-sec)" }}>
-              No iPhone, os avisos do festival só chegam se o app estiver na Tela de Início.
+              No iPhone, adicione o MOO.AI à Tela de Início para abrir com um toque, como um app.
             </p>
             {!ehSafari() && (
               <p className="aviso" style={{ margin: "10px 0 0" }}>
@@ -80,7 +80,7 @@ export function Instalar({ podeFechar = true }: { podeFechar?: boolean }) {
         ) : (
           <>
             <p style={{ fontSize: 13.5, lineHeight: 1.5, margin: "8px 0 12px", color: "var(--creme-sec)" }}>
-              Instale para abrir com um toque e receber os avisos do festival.
+              Instale para abrir com um toque, como um app.
             </p>
             <button className="btn" onClick={() => eventoAndroid?.prompt()}>Instalar o MOO.AI</button>
           </>

@@ -120,16 +120,16 @@ export const DIVERSAO: { nome: string; texto: string; foto?: string }[] = [
 
 export const SETORES = [
   {
-    nome: "Moo Extraordinário",
+    nome: "MOO Extraordinário",
     itens: ["Open bar premium e open food", "Shows de Jorge & Mateus e Leonardo", "Rock in Moo e Tenda Eletrônica Red Bull", "Balão, roda-gigante, tirolesa e ativações"],
   },
   {
-    nome: "Moo VIP",
+    nome: "MOO VIP",
     itens: ["Tudo do Extraordinário", "Entrada e estacionamento separados", "Bares e estações exclusivos", "Ativações premium e banheiros de luxo"],
   },
   {
-    nome: "Mesas Moo",
-    itens: ["Acesso ao Extraordinário e ao VIP", "Mesa reservada para até 10 pessoas", "Garçom dedicado", "Banheiros de luxo"],
+    nome: "Mesas MOO",
+    itens: ["Acesso ao Extraordinário e ao VIP", "Mesa reservada para até 10 pessoas", "Atendimento dedicado com garçom, limpeza e segurança", "Banheiros de luxo"],
   },
 ];
 

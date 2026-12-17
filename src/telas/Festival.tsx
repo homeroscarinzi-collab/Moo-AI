@@ -10,6 +10,14 @@ function Regras({ lista }: { lista: typeof REGRAS }) {
   );
 }
 
+/** Apaga tudo o que o MOO.AI guardou neste celular (favoritos, setor, conversa) e recarrega o app. */
+function apagarDados() {
+  try {
+    Object.keys(localStorage).filter((k) => k.startsWith("mooai.")).forEach((k) => localStorage.removeItem(k));
+  } catch { /* sem armazenamento: nada a apagar */ }
+  location.reload();
+}
+
 export function Festival() {
   return (
     <div style={{ padding: "20px 0 0" }}>
@@ -28,7 +36,7 @@ export function Festival() {
             {d.foto && <img className="foto-card" src={`${import.meta.env.BASE_URL}${d.foto}`} alt={d.nome} loading="lazy" />}
             <div style={{ padding: "10px 10px 12px" }}>
               <div className="disp" style={{ fontSize: 18, color: "var(--caramelo-luz)" }}>{d.nome}</div>
-              <div style={{ fontSize: 11.5, color: "var(--creme-fraco)", marginTop: 5, lineHeight: 1.35 }}>{d.texto}</div>
+              <div style={{ fontSize: 12.5, color: "var(--creme-fraco)", marginTop: 5, lineHeight: 1.35 }}>{d.texto}</div>
             </div>
           </div>
         ))}
@@ -58,14 +66,14 @@ export function Festival() {
         {ONDE_FICAR.cidades.map((c) => (
           <div key={c.nome} className="stitch" style={{ padding: "12px 10px", background: "rgba(0,0,0,.22)" }}>
             <div className="disp" style={{ fontSize: 18, color: "var(--caramelo-luz)" }}>{c.nome}</div>
-            <div style={{ fontSize: 11.5, color: "var(--creme-fraco)", marginTop: 5, lineHeight: 1.35 }}>{c.texto}</div>
+            <div style={{ fontSize: 12.5, color: "var(--creme-fraco)", marginTop: 5, lineHeight: 1.35 }}>{c.texto}</div>
           </div>
         ))}
       </div>
       <ul style={{ margin: "12px 0 0", paddingLeft: 18, fontSize: 13, lineHeight: 1.55, color: "var(--creme-sec)" }}>
         {ONDE_FICAR.dicas.map((d) => <li key={d}>{d}</li>)}
       </ul>
-      <p style={{ fontSize: 11.5, color: "var(--creme-fraco)", margin: "8px 0 0" }}>{ONDE_FICAR.parceiros}</p>
+      <p style={{ fontSize: 12.5, color: "var(--creme-fraco)", margin: "8px 0 0" }}>{ONDE_FICAR.parceiros}</p>
 
       <div className="rule" />
       <div className="eyebrow">Fale com o festival</div>
@@ -90,6 +98,17 @@ export function Festival() {
           <p style={{ fontSize: 13, lineHeight: 1.5, color: "var(--creme-sec)", margin: "5px 0 0" }}>{p.texto}</p>
         </div>
       ))}
+
+      <div className="rule" />
+      <div className="eyebrow">Privacidade</div>
+      <p style={{ fontSize: 13, lineHeight: 1.5, color: "var(--creme-sec)", margin: "8px 0 0" }}>
+        Nesta versão de teste, o MOO.AI guarda só neste aparelho os seus favoritos, o setor que você informar e a conversa com o Concierge. Nada disso é enviado ao festival nem a outra empresa. Evite escrever documentos, telefone ou dados de saúde na conversa.
+      </p>
+      {/* A CONFIRMAR antes de publicar: quem é o controlador dos dados e quem é o encarregado (LGPD). */}
+      <p style={{ fontSize: 12.5, lineHeight: 1.5, color: "var(--creme-fraco)", margin: "6px 0 0" }}>
+        Controlador dos dados: [RAZÃO SOCIAL E CNPJ A CONFIRMAR]. Encarregado (DPO): [NOME E CONTATO A CONFIRMAR].
+      </p>
+      <button className="btn" style={{ marginTop: 12, width: "100%" }} onClick={apagarDados}>Apagar meus dados deste aparelho</button>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import {
 import { BASE } from "../dados/perguntas";
 import { conflitos } from "./favoritos";
 import { faltaParaFestival, hora, minutoDoFestival } from "./tempo";
+import { gravar, ler } from "./guardar";
 
 export type Resposta = { texto: string; link?: { nome: string; url: string } };
 
@@ -28,29 +29,31 @@ export const SUGESTOES = [
 function norm(s: string) {
   return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9& ]/g, " ");
 }
-const tem = (t: string, ...palavras: string[]) => palavras.some((p) => t.includes(p));
+/** Cada palavra-chave casa no começo de uma palavra da pergunta ("rg" não casa com "carga"). */
+const tem = (t: string, ...palavras: string[]) => palavras.some((p) => t.includes(p.startsWith(" ") ? p : " " + p));
 const lista = (itens: string[]) =>
   itens.length <= 1 ? itens.join("") : itens.slice(0, -1).join(", ") + " e " + itens[itens.length - 1];
 
-const AVISO_HORARIO = "Esse horário ainda é provisório, até o festival divulgar a programação oficial.";
+const AVISO_HORARIO = "Os horários ainda são exemplos, até o festival divulgar a programação oficial.";
+const naNo = (palco: PalcoId, maiuscula = false) => (PALCOS[palco].nome.startsWith("Tenda") ? (maiuscula ? "Na" : "na") : maiuscula ? "No" : "no");
 
 function descreverShow(s: Show) {
-  return `${s.nome} ${s.nome.includes("&") ? "tocam" : "toca"} no ${PALCOS[s.palco].nome}, das ${hora(s.ini)} às ${hora(s.fim)}.`;
+  return `${s.nome} ${s.nome.includes("&") ? "tocam" : "toca"} ${naNo(s.palco)} ${PALCOS[s.palco].nome}, das ${hora(s.ini)} às ${hora(s.fim)}.`;
 }
 
-function acharShow(t: string): Show | undefined {
-  return SHOWS.find((s) => {
+function acharShows(t: string): Show[] {
+  return SHOWS.filter((s) => {
     const n = norm(s.nome).replace(/&/g, " ").replace(/\s+/g, " ").trim();
-    if (t.includes(n)) return true;
-    // "jorge e mateus", "jorge mateus", só "leonardo"
+    if (t.includes(" " + n + " ")) return true;
+    // "jorge e mateus", "jorge mateus", só "leonardo"; confirmados também só por um dos nomes ("jorge")
     const partes = n.split(" ").filter((p) => p.length > 3 && !["palco", "do", "da", "de"].includes(p));
-    return partes.length > 0 && partes.every((p) => t.includes(p));
+    return partes.length > 0 && (partes.every((p) => t.includes(" " + p + " ")) || (!!s.confirmado && partes.some((p) => t.includes(" " + p + " "))));
   });
 }
 
 function acharPalco(t: string): PalcoId | undefined {
   if (tem(t, "rock")) return "rock";
-  if (tem(t, "eletronic", "red bull", "redbull", "tenda")) return "eletronico";
+  if (tem(t, "eletronic", "tenda") || (tem(t, "red bull", "redbull") && tem(t, "palco", "show", "toca", "programa", "quem"))) return "eletronico";
   if (tem(t, "viola")) return "viola";
   if (tem(t, "sertanej")) return "sertanejo";
   return undefined;
@@ -74,11 +77,100 @@ const LINK_POR_NOME = {
   spotify: () => LINKS.find((l) => l.nome.includes("Spotify")),
 };
 
+// ---------- Setores e benefícios (cartão oficial de setores, 12/11) ----------
+const CHAVE_SETOR = "mooai.setor";
+const NOME_SETOR: Record<number, string> = { 1: "MOO Extraordinário", 2: "MOO VIP", 3: "Mesas MOO" };
+// [palavras, benefício, setor mínimo (2 = VIP, 3 = Mesas), tipo]
+const BENEFICIOS: [string[], string, number, "est" | "ban" | "ent" | ""][] = [
+  [["estacionamento", "estacionar"], "o estacionamento VIP", 2, "est"],
+  [["banheiro"], "os banheiros de luxo", 2, "ban"],
+  [["entrada vip", "entrada separada", "entrada exclusiva"], "a entrada VIP", 2, "ent"],
+  [["espaco exclusivo", "area vip", "area exclusiva", "espaco vip"], "o espaço exclusivo", 2, ""],
+  [["bar exclusivo", "bares exclusivos", "estacao exclusiva", "estacoes exclusivas", "bar vip", "bares vip"], "os bares e estações exclusivos", 2, ""],
+  [["ativacao premium", "ativacoes premium"], "as ativações premium", 2, ""],
+  [["mesa privativa", "mesa reservada"], "a mesa privativa para até 10 pessoas", 3, ""],
+  [["garcom", "atendimento dedicado"], "o atendimento dedicado", 3, ""],
+];
+// Bebidas que não estão na lista do open bar divulgada pelo festival. A cerveja é Heineken.
+const FORA_DO_BAR: [string, string, boolean?][] = [
+  ["vinho", "Vinho"], ["caipirinha", "Caipirinha"], ["caipiroska", "Caipiroska"], ["espumante", "Espumante"],
+  ["tequila", "Tequila"], [" rum ", "Rum"], ["cachaca", "Cachaça"],
+  ["brahma", "Brahma", true], ["skol", "Skol", true], ["budweiser", "Budweiser", true], ["stella", "Stella", true],
+  ["corona", "Corona", true], ["amstel", "Amstel", true], ["itaipava", "Itaipava", true], ["spaten", "Spaten", true],
+  ["eisenbahn", "Eisenbahn", true],
+];
+const MINUSCULAS = ["Refrigerante", "Suco", "Água"];
+const bebidaNaFrase = (b: string) => (MINUSCULAS.includes(b) ? b.toLowerCase() : b);
+
+const deSetor = (min: number) => (min === 3 ? "das Mesas MOO" : "do MOO VIP e das Mesas MOO");
+const maiuscula = (n: string) => n.charAt(0).toUpperCase() + n.slice(1);
+const verboSer = (n: string) => (/^(os|as) /.test(n) ? "são" : "é");
+
+/** Setor que a pessoa disse ter ("sou VIP", "meu ingresso é Mesa"), ou 0. */
+function setorDito(t: string): number {
+  const s = t.replace(/ (estacionamento|entrada|area|espaco|bar|bares|banheiro|banheiros|fila|camarote) vip/g, " ");
+  if (!tem(s, "sou", "meu", "minha", "tenho", "comprei", "ingresso", "setor", "estou")) return 0;
+  const achados = ([
+    [s.indexOf(" extraordinario"), 1],
+    [s.indexOf(" vip"), 2],
+    [Math.max(s.indexOf(" mesas moo"), s.indexOf(" mesa moo"), s.indexOf(" setor mesa"), s.indexOf(" ingresso de mesa"), s.indexOf(" comprei mesa"), s.indexOf(" comprei uma mesa"), s.indexOf(" sou mesa")), 3],
+  ] as [number, number][]).filter(([i]) => i >= 0).sort((a, b) => a[0] - b[0]);
+  return achados.length ? achados[0][1] : 0;
+}
+
+function sobreBeneficio(t: string): Resposta | undefined {
+  const b = BENEFICIOS.find(([chaves]) => tem(t, ...chaves));
+  if (!b) return undefined;
+  const [, nome, min, tipo] = b;
+  const setor = setorDito(t) || Number(ler(CHAVE_SETOR)) || 0;
+  const onde = tipo === "ban" ? " A localização dos banheiros entra no app com a planta oficial."
+    : tipo === "est" || tipo === "ent" ? " O local exato entra no app com a planta oficial." : "";
+  if (!setor) return { texto: `${maiuscula(nome)} ${verboSer(nome)} ${deSetor(min)}. Para responder pelo seu ingresso, me diga o setor dele: MOO Extraordinário, MOO VIP ou Mesas MOO.${onde}` };
+  if (setor >= min) return { texto: `Sim. Seu ingresso ${NOME_SETOR[setor]} inclui ${nome}.${onde}` };
+  return {
+    texto: `Seu ingresso ${NOME_SETOR[setor]} não inclui ${nome}, que ${verboSer(nome)} ${deSetor(min)}.${tipo === "est" ? " O festival ainda não divulgou o estacionamento para o MOO Extraordinário." : onde} Para trocar de setor, consulte o canal de vendas. Eu não confirmo disponibilidade nem preço.`,
+    link: LINKS.find((l) => l.nome === "Comprar ingresso"),
+  };
+}
+
+/** Respostas que vêm antes de tudo: privacidade, saudação curta, emergência, setor e o que o festival não divulgou. */
+function regrasPrimeiro(t: string): Resposta | undefined {
+  const whats = LINKS.find((l) => l.nome.startsWith("WhatsApp"));
+  const ingresse = LINKS.find((l) => l.nome === "Comprar ingresso");
+  if (tem(t, "privacidade", "meus dados", "lgpd", "apagar dados", "apagar meus", "apagar a conversa", "apagar conversa"))
+    return { texto: "Nesta versão de teste, seus favoritos, seu setor e esta conversa ficam só no seu aparelho e não são enviados a ninguém. Para apagar tudo, use o botão Apagar meus dados deste aparelho, no fim da aba Festival." };
+  if (tem(t, " oi ", " ola ", "bom dia", "boa tarde", "boa noite", " e ai ") && t.trim().split(/\s+/).length <= 3)
+    return { texto: "Oi! Eu sou o MOO Concierge. Pergunte sobre shows, comida, bebida, regras ou setores do festival." };
+  if (tem(t, "medico", "ambulancia", "socorro", "emergencia", "passando mal", "machuc", "desmai"))
+    return { texto: "Em emergência, peça ajuda à equipe do festival mais próxima ou ligue 192 (SAMU). O local do posto médico entra no app quando o Mr. Moo divulgar a planta oficial." };
+  if (tem(t, "upgrade", "subir de setor", "trocar de setor", "mudar de setor", "virar vip"))
+    return { texto: "Não consigo confirmar disponibilidade, preço nem condições de upgrade. Quem trata disso é o canal de vendas do festival.", link: ingresse };
+  if (tem(t, "perdi", "perdid", "achados", "esqueci", "roubad", "furtad"))
+    return { texto: "Para objetos perdidos, procure a equipe do festival ou fale com o WhatsApp oficial. O ponto de achados e perdidos entra no app com a planta oficial.", link: whats };
+  if (tem(t, "sobremesa", "doce", "sorvete", "brigadeiro", "chocolate", "acai"))
+    return { texto: "A lista de estações do app ainda não tem sobremesas, e a lista oficial do festival ainda não saiu." };
+  if (tem(t, "fila"))
+    return { texto: "O app ainda não mostra filas. As filas ao vivo entram no app para o dia do festival." };
+  const beneficio = sobreBeneficio(t);
+  if (beneficio) return beneficio;
+  const setor = setorDito(t);
+  if (setor) {
+    gravar(CHAVE_SETOR, String(setor));
+    if (t.trim().split(/\s+/).length <= 7) {
+      const s = SETORES[setor - 1];
+      return { texto: `Anotado: seu ingresso é ${NOME_SETOR[setor]}. Ele inclui ${lista(s.itens.map((i) => (/^(Rock|MOO)/.test(i) ? i : i.charAt(0).toLowerCase() + i.slice(1))))}.` };
+    }
+  }
+  if (tem(t, "onde fica ", "onde e ", "onde esta", "onde tem", "localiza", "como acho", "como encontro") && !tem(t, "festival", "evento"))
+    return { texto: "O mapa do festival entra no app quando o Mr. Moo divulgar a planta oficial. Por enquanto não sei onde ficam palcos, estações e serviços." };
+  return undefined;
+}
+
 /** Procura na base local a entrada com mais palavras-chave presentes (chave mais longa vale mais). */
 function buscarNaBase(t: string): Resposta | undefined {
   let melhor: { pontos: number; i: number } | undefined;
   BASE.forEach((e, i) => {
-    const pontos = e.chaves.filter((c) => t.includes(c.length <= 3 ? ` ${c} ` : c)).reduce((s, c) => s + c.length, 0);
+    const pontos = e.chaves.filter((c) => t.includes(c.length <= 3 ? ` ${c} ` : ` ${c}`)).reduce((s, c) => s + c.length, 0);
     if (pontos > 0 && (!melhor || pontos > melhor.pontos)) melhor = { pontos, i };
   });
   if (!melhor) return undefined;
@@ -87,7 +179,11 @@ function buscarNaBase(t: string): Resposta | undefined {
 }
 
 export function responder(pergunta: string, favs: string[], agora = new Date()): Resposta {
-  const t = " " + norm(pergunta) + " ";
+  const t = " " + norm(pergunta).replace(/\s+/g, " ").trim() + " ";
+
+  // 0. Privacidade, emergência, setor e o que o festival ainda não divulgou
+  const primeiro = regrasPrimeiro(t);
+  if (primeiro) return primeiro;
 
   // 1. Preço: o festival é all inclusive e o app nunca mostra valores.
   if (tem(t, "preco", "quanto custa", "quanto e", "valor", "pagar", "pago", "cobrad", "gratis", "de graca")) {
@@ -103,10 +199,17 @@ export function responder(pergunta: string, favs: string[], agora = new Date()):
   }
 
   // 2. Show específico
-  const show = acharShow(t);
-  if (show) {
-    const confirmado = show.confirmado ? "Show confirmado pelo festival. " : "";
-    return { texto: `${confirmado}${descreverShow(show)} ${AVISO_HORARIO}` };
+  const shows = acharShows(t);
+  if (shows.length) {
+    const conf = shows.filter((s) => s.confirmado);
+    const naoConf = shows.length - conf.length;
+    const confirmados = !conf.length ? ""
+      : shows.length === 1 ? "Presença confirmada pelo festival. "
+      : `${lista(conf.map((s) => s.nome))} ${conf.length > 1 || conf[0].nome.includes("&") ? "estão confirmados" : "está confirmado"} pelo festival. `;
+    const cruzam = shows.length > 1
+      ? (conflitos(shows.map((s) => s.id)).length ? " Esses shows se cruzam no horário." : " Esses shows não se cruzam.")
+      : "";
+    return { texto: `${confirmados}${shows.map(descreverShow).join(" ")}${cruzam} ${AVISO_HORARIO}${naoConf ? " Os nomes não confirmados também são exemplos." : ""}` };
   }
 
   // 3. Meus favoritos e conflitos
@@ -133,7 +236,7 @@ export function responder(pergunta: string, favs: string[], agora = new Date()):
   const palco = acharPalco(t);
   if (palco && !tem(t, "bebida", "drink")) {
     const shows = SHOWS.filter((s) => s.palco === palco).sort((a, b) => a.ini - b.ini);
-    return { texto: `No ${PALCOS[palco].nome}: ${lista(shows.map((s) => `${s.nome} às ${hora(s.ini)}`))}. A programação ainda é provisória, exceto os nomes confirmados.` };
+    return { texto: `${naNo(palco, true)} ${PALCOS[palco].nome}: ${lista(shows.map((s) => `${s.nome} às ${hora(s.ini)}`))}. A programação ainda é provisória, exceto os nomes confirmados.` };
   }
 
   // 5b. Base local de perguntas e respostas (src/dados/perguntas.ts)
@@ -147,18 +250,22 @@ export function responder(pergunta: string, favs: string[], agora = new Date()):
   }
 
   // 7. Bebidas
-  if (tem(t, "bebida", "beber", "drink", "open bar", "bar ", "bares", "cerveja", "chopp", "heineken", " gin ", "beefeater", "vodka", "absolut", "whisky", "uisque", "chivas", "campari", "red bull", "refri", "suco", " agua ", "alcool")) {
+  if (tem(t, ...FORA_DO_BAR.map(([k]) => k)) || tem(t, "bebida", "beber", "drink", "open bar", "bar ", "bares", "cerveja", "chopp", "heineken", " gin ", "beefeater", "vodka", "absolut", "whisky", "uisque", "chivas", "campari", "red bull", "refri", "suco", " agua ", "alcool")) {
     let intro = "";
     if (tem(t, "sem alcool", "zero", "0 0")) intro = "Sim, tem Heineken 0.0, além de refrigerante, suco e água. ";
     else if (tem(t, " gin ")) intro = "Sim, tem gin: Beefeater e Beefeater Pink. ";
     else if (tem(t, "whisky", "uisque")) intro = "Sim, tem whisky: Chivas. ";
     else if (tem(t, "vodka")) intro = "Sim, tem vodka: Absolut. ";
     else {
+      const fora = FORA_DO_BAR.find(([k]) => tem(t, k));
+      if (fora) {
+        return { texto: `${fora[1]} não ${fora[2] ? "aparece" : "está"} na lista do open bar divulgada pelo festival.${fora[2] ? " A cerveja do open bar é Heineken." : ""} A lista tem ${lista(BEBIDAS.map(bebidaNaFrase))}.` };
+      }
       const marca = BEBIDAS.find((b) => t.includes(" " + norm(b).trim()));
-      if (marca) intro = `Sim, tem ${marca}. `;
+      if (marca) intro = `Sim, tem ${bebidaNaFrase(marca)}. `;
     }
     if (intro) return { texto: `${intro}Está tudo incluído no open bar premium, com mais de 200 metros de bares.` };
-    return { texto: `O open bar premium está incluído e tem ${lista(BEBIDAS)}. São mais de 200 metros de bares.` };
+    return { texto: `O open bar premium está incluído e tem ${lista(BEBIDAS.map(bebidaNaFrase))}. São mais de 200 metros de bares.` };
   }
 
   // 8. Comida: prato específico primeiro, depois categoria
@@ -184,7 +291,7 @@ export function responder(pergunta: string, favs: string[], agora = new Date()):
   if (tem(t, "sair", "reentrada", "voltar", "entrar de novo", "entrar novamente")) {
     return { texto: "Não é permitido sair e entrar novamente. Depois que você sai, não volta mais naquele dia." };
   }
-  if (tem(t, "documento", "rg", "identidade", "cnh")) {
+  if (tem(t, "documento", " rg ", "identidade", "cnh")) {
     return { texto: "É obrigatório apresentar documento oficial com foto na entrada." };
   }
   if (tem(t, "meia")) return { texto: REGRAS_INGRESSO[0].titulo + ". " + REGRAS_INGRESSO[0].texto };
@@ -197,7 +304,7 @@ export function responder(pergunta: string, favs: string[], agora = new Date()):
 
   // 10. Setores
   if (tem(t, "vip", "mesa", "setor", "extraordinario", "camarote", "diferenca")) {
-    return { texto: SETORES.map((s) => `${s.nome}: ${lista(s.itens.map((i) => (/^(Rock|Moo)/.test(i) ? i : i.charAt(0).toLowerCase() + i.slice(1))))}.`).join("\n\n") };
+    return { texto: SETORES.map((s) => `${s.nome}: ${lista(s.itens.map((i) => (/^(Rock|Moo|MOO)/.test(i) ? i : i.charAt(0).toLowerCase() + i.slice(1))))}.`).join("\n\n") };
   }
 
   // 11. Diversão
@@ -213,7 +320,7 @@ export function responder(pergunta: string, favs: string[], agora = new Date()):
 
   // 13. Mapa e estrutura
   if (tem(t, "banheiro", "estaciona", "mapa", "onde fica", "posto medico", "ambulancia")) {
-    return { texto: "O mapa do festival entra no app quando o Mr. Moo divulgar a planta oficial. O que já sei: o setor Moo VIP tem entrada e estacionamento separados, e o VIP e as Mesas têm banheiros de luxo." };
+    return { texto: "O mapa do festival entra no app quando o Mr. Moo divulgar a planta oficial." };
   }
 
   // 14. Contato e redes

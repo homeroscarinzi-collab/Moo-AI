@@ -28,6 +28,9 @@ export function Agenda({ favs, alternar }: Props) {
       <p style={{ fontSize: 13.5, color: "var(--creme-sec)", margin: "8px 0 0", lineHeight: 1.5 }}>
         Quatro palcos tocam ao mesmo tempo. Favorite o que quer ver e o app avisa quando dois se cruzam.
       </p>
+      <p className="aviso" style={{ marginTop: 12 }}>
+        Só {SHOWS.filter((s) => s.confirmado).map((s) => s.nome).join(" e ")} estão confirmados pelo festival. Os outros nomes e todos os horários são exemplos até a programação oficial sair.
+      </p>
 
       <div className="scroller" style={{ marginTop: 14 }}>
         {filtros.map(([id, nome]) => (
@@ -41,6 +44,7 @@ export function Agenda({ favs, alternar }: Props) {
           {conf.map(([a, b]) => (
             <div key={a.id + b.id}>{a.nome} × {b.nome} · {hora(Math.max(a.ini, b.ini))}</div>
           ))}
+          <div style={{ marginTop: 6 }}>Toque no coração de um deles para tirar da sua lista.</div>
         </div>
       )}
 
@@ -54,7 +58,7 @@ export function Agenda({ favs, alternar }: Props) {
               <div className="hora">{hora(s.ini)}</div>
               <div className="meio">
                 <div className="nome">
-                  {s.nome} {s.confirmado && <span className="tag t-ok" style={{ verticalAlign: 2 }}>confirmado</span>} {agora && <span className="tag t-agora" style={{ verticalAlign: 2 }}>agora</span>}
+                  {s.nome} {s.confirmado ? <span className="tag t-ok" style={{ verticalAlign: 2 }}>confirmado</span> : <span className="tag t-med" style={{ verticalAlign: 2 }}>exemplo</span>} {agora && <span className="tag t-agora" style={{ verticalAlign: 2 }}>agora</span>}
                 </div>
                 <div className="palco">
                   <span style={{ display: "inline-block", width: 7, height: 7, borderRadius: "50%", background: PALCOS[s.palco].cor, marginRight: 5, verticalAlign: 1 }} />

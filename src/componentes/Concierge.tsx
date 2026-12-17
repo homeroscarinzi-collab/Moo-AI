@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { responder, SUGESTOES, type Resposta } from "../lib/concierge";
+import { gravar, ler } from "../lib/guardar";
+
+const CHAVE_CONVERSA = "mooai.conversa";
 
 type Msg = { de: "eu" | "ia" } & Resposta;
 
@@ -21,7 +24,16 @@ function Balao({ m }: { m: Msg }) {
 
 export function Concierge({ favs }: { favs: string[] }) {
   const [aberto, setAberto] = useState(false);
-  const [msgs, setMsgs] = useState<Msg[]>([BOAS_VINDAS]);
+  // A conversa fica guardada só neste celular (até 40 mensagens), para não sumir ao fechar.
+  const [msgs, setMsgs] = useState<Msg[]>(() => {
+    try {
+      const salvas = JSON.parse(ler(CHAVE_CONVERSA) ?? "null");
+      return Array.isArray(salvas) && salvas.length ? salvas : [BOAS_VINDAS];
+    } catch {
+      return [BOAS_VINDAS];
+    }
+  });
+  useEffect(() => { gravar(CHAVE_CONVERSA, JSON.stringify([msgs[0], ...msgs.slice(1).slice(-40)])); }, [msgs]);
   const [texto, setTexto] = useState("");
   const [verAnteriores, setVerAnteriores] = useState(false);
   const conversa = useRef<HTMLDivElement>(null);
@@ -58,7 +70,7 @@ export function Concierge({ favs }: { favs: string[] }) {
           <div className="concierge-avatar">AI</div>
           <div>
             <div className="disp" style={{ fontSize: 21 }}>MOO Concierge</div>
-            <div style={{ fontSize: 11.5, color: "var(--creme-fraco)" }}>Responde com as informações oficiais do festival</div>
+            <div style={{ fontSize: 12.5, color: "var(--creme-fraco)" }}>Responde com as informações oficiais do festival</div>
           </div>
         </div>
         <button onClick={() => setAberto(false)} aria-label="Fechar" className="concierge-fechar">×</button>

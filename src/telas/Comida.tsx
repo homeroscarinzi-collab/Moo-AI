@@ -32,7 +32,7 @@ export function Comida() {
           </div>
         ))}
       </div>
-      <p style={{ fontSize: 11.5, color: "var(--creme-fraco)", margin: "10px 0 0", lineHeight: 1.45 }}>
+      <p style={{ fontSize: 12.5, color: "var(--creme-fraco)", margin: "10px 0 0", lineHeight: 1.45 }}>
         Nomes das estações e dos chefs são exemplos até o Mr. Moo divulgar a lista oficial. Filas ao vivo entram no app para o dia do festival.
       </p>
 
