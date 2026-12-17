@@ -157,3 +157,8 @@ h2.disp{font-size:26px;margin:0}
 .foto-larga img{display:block;width:100%;height:auto}
 .foto-larga figcaption{font-size:12px;color:var(--creme-fraco);padding:6px 10px;background:rgba(0,0,0,.35)}
 .foto-card{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+
+/* ---------- Nome do participante ---------- */
+.campo-nome{width:100%;min-width:0;font:inherit;font-size:16px;color:var(--creme);background:rgba(0,0,0,.25);border:1.5px dashed var(--linha);border-radius:14px;padding:12px 14px;text-align:center}
+.campo-nome:focus{outline:none;border-color:var(--caramelo);border-style:solid}
+.link-teste{background:none;color:var(--creme-fraco);font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:4px 0}

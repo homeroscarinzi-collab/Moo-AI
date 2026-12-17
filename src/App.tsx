@@ -7,19 +7,29 @@ import { Agenda } from "./telas/Agenda";
 import { Comida } from "./telas/Comida";
 import { Festival } from "./telas/Festival";
 import { Concierge } from "./componentes/Concierge";
+import { lerNome, gravarNome } from "./lib/participante";
 
 export type Aba = "inicio" | "agenda" | "comida" | "festival";
 const CHAVE_ENTROU = "mooai.entrou";
 
 export default function App() {
-  const [entrou, setEntrou] = useState(() => ler(CHAVE_ENTROU) === "1");
+  const [nome, setNome] = useState(() => lerNome());
+  // Só entra direto quem já entrou antes E já tem nome guardado. Quem usava a versão antiga
+  // (sem nome) vê a tela de boas-vindas uma vez para dizer o nome; favoritos e conversa continuam.
+  const [entrou, setEntrou] = useState(() => ler(CHAVE_ENTROU) === "1" && lerNome() !== "");
   const [aba, setAba] = useState<Aba>("inicio");
   const { favs, alternar } = useFavoritos();
   const view = useRef<HTMLDivElement>(null);
 
   useEffect(() => { view.current?.scrollTo(0, 0); }, [aba, entrou]);
 
-  const entrar = () => { gravar(CHAVE_ENTROU, "1"); setEntrou(true); };
+  const entrar = (novoNome: string) => {
+    gravarNome(novoNome);
+    gravar(CHAVE_ENTROU, "1");
+    setNome(lerNome());
+    setEntrou(true);
+  };
+  const trocarNome = (novoNome: string) => { gravarNome(novoNome); setNome(lerNome()); };
 
   return (
     <div className="device">
@@ -29,8 +39,8 @@ export default function App() {
       </div>
 
       <main className="view" ref={view}>
-        {!entrou && <BoasVindas onEntrar={entrar} />}
-        {entrou && aba === "inicio" && <MeuMoo favs={favs} irPara={setAba} />}
+        {!entrou && <BoasVindas onEntrar={entrar} nomeAtual={nome} />}
+        {entrou && aba === "inicio" && <MeuMoo favs={favs} irPara={setAba} nome={nome} trocarNome={trocarNome} />}
         {entrou && aba === "agenda" && <Agenda favs={favs} alternar={alternar} />}
         {entrou && aba === "comida" && <Comida />}
         {entrou && aba === "festival" && <Festival />}

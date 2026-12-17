@@ -10,7 +10,7 @@ function Regras({ lista }: { lista: typeof REGRAS }) {
   );
 }
 
-/** Apaga tudo o que o MOO.AI guardou neste celular (favoritos, setor, conversa) e recarrega o app. */
+/** Apaga tudo o que o MOO.AI guardou neste celular (nome, favoritos, setor, conversa) e recarrega o app. */
 function apagarDados() {
   try {
     Object.keys(localStorage).filter((k) => k.startsWith("mooai.")).forEach((k) => localStorage.removeItem(k));
@@ -102,7 +102,7 @@ export function Festival() {
       <div className="rule" />
       <div className="eyebrow">Privacidade</div>
       <p style={{ fontSize: 13, lineHeight: 1.5, color: "var(--creme-sec)", margin: "8px 0 0" }}>
-        Nesta versão de teste, o MOO.AI guarda só neste aparelho os seus favoritos, o setor que você informar e a conversa com o Concierge. Nada disso é enviado ao festival nem a outra empresa. Evite escrever documentos, telefone ou dados de saúde na conversa.
+        Nesta versão de teste, o MOO.AI guarda só neste aparelho o seu nome, os seus favoritos, o setor que você informar e a conversa com o Concierge. Nada disso é enviado ao festival nem a outra empresa. Evite escrever documentos, telefone ou dados de saúde na conversa.
       </p>
       {/* A CONFIRMAR antes de publicar: quem é o controlador dos dados e quem é o encarregado (LGPD). */}
       <p style={{ fontSize: 12.5, lineHeight: 1.5, color: "var(--creme-fraco)", margin: "6px 0 0" }}>

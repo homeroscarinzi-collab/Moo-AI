@@ -2,9 +2,15 @@ import { FESTIVAL, REGRAS, PARTICIPANTE_TESTE } from "../dados/festival";
 import { faltaParaFestival } from "../lib/tempo";
 import { useAgora } from "../lib/useAgora";
 import { Instalar } from "../componentes/Instalar";
+import { useState } from "react";
+import { limparNome } from "../lib/participante";
 
-export function BoasVindas({ onEntrar }: { onEntrar: () => void }) {
+type Props = { onEntrar: (nome: string) => void; nomeAtual?: string };
+
+export function BoasVindas({ onEntrar, nomeAtual = "" }: Props) {
   const falta = faltaParaFestival(useAgora());
+  const [nome, setNome] = useState(nomeAtual);
+  const pronto = limparNome(nome) !== "";
 
   return (
     <div style={{ padding: "30px 0 0", textAlign: "center" }}>
@@ -41,9 +47,30 @@ export function BoasVindas({ onEntrar }: { onEntrar: () => void }) {
       </ul>
 
       <div style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 10 }}>
-        <button className="btn" onClick={onEntrar}>Entrar como {PARTICIPANTE_TESTE.nome}</button>
+        <form
+          onSubmit={(e) => { e.preventDefault(); if (pronto) onEntrar(nome); }}
+          style={{ display: "flex", flexDirection: "column", gap: 10 }}
+        >
+          <label htmlFor="nome" className="disp" style={{ fontSize: 22, color: "var(--caramelo-luz)" }}>
+            Como você quer ser chamado?
+          </label>
+          <input
+            id="nome"
+            className="campo-nome"
+            value={nome}
+            onChange={(e) => setNome(e.target.value)}
+            placeholder="Seu nome"
+            maxLength={40}
+            autoComplete="given-name"
+            enterKeyHint="go"
+          />
+          <button className="btn" type="submit" disabled={!pronto}>Entrar</button>
+        </form>
+        <button className="link-teste" onClick={() => onEntrar(PARTICIPANTE_TESTE.nome)}>
+          Só quero ver: entrar como {PARTICIPANTE_TESTE.nome} (teste)
+        </button>
         <p style={{ fontSize: 12.5, color: "var(--creme-fraco)", margin: 0, lineHeight: 1.45 }}>
-          Versão de teste. O acesso pelo ingresso comprado entra quando a integração com a Ingresse estiver definida. Privacidade: nesta versão, seus favoritos, seu setor e a conversa com o Concierge ficam só neste aparelho e não são enviados a ninguém. Você pode apagar tudo na aba Festival.
+          Versão de teste. O acesso pelo ingresso comprado entra quando a integração com a Ingresse estiver definida. Privacidade: nesta versão, seu nome, seus favoritos, seu setor e a conversa com o Concierge ficam só neste aparelho, não são enviados a ninguém e continuam lá quando o app for atualizado. Você pode apagar tudo na aba Festival.
         </p>
       </div>
     </div>

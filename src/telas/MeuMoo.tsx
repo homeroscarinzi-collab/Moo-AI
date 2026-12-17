@@ -1,13 +1,17 @@
 import type { Aba } from "../App";
-import { FESTIVAL, PALCOS, PARTICIPANTE_TESTE, SHOWS } from "../dados/festival";
+import { FESTIVAL, PALCOS, SHOWS } from "../dados/festival";
+import { useState } from "react";
+import { limparNome, primeiroNome } from "../lib/participante";
 import { conflitos } from "../lib/favoritos";
 import { faltaParaFestival, hora, minutoDoFestival } from "../lib/tempo";
 import { useAgora } from "../lib/useAgora";
 import { Instalar } from "../componentes/Instalar";
 
-type Props = { favs: string[]; irPara: (aba: Aba) => void };
+type Props = { favs: string[]; irPara: (aba: Aba) => void; nome: string; trocarNome: (nome: string) => void };
 
-export function MeuMoo({ favs, irPara }: Props) {
+export function MeuMoo({ favs, irPara, nome, trocarNome }: Props) {
+  const [editando, setEditando] = useState(false);
+  const [rascunho, setRascunho] = useState(nome);
   const agora = useAgora();
   const falta = faltaParaFestival(agora);
   const minuto = minutoDoFestival(agora);
@@ -20,7 +24,20 @@ export function MeuMoo({ favs, irPara }: Props) {
   return (
     <div style={{ padding: "20px 0 0" }}>
       <div className="eyebrow">Meu MOO</div>
-      <h1 className="disp" style={{ marginTop: 6 }}>Olá,<br />{PARTICIPANTE_TESTE.primeiroNome}</h1>
+      <h1 className="disp" style={{ marginTop: 6 }}>Olá,<br />{primeiroNome(nome) || "você"}</h1>
+      {editando ? (
+        <form
+          onSubmit={(e) => { e.preventDefault(); if (limparNome(rascunho)) { trocarNome(rascunho); setEditando(false); } }}
+          style={{ display: "flex", gap: 8, marginTop: 8 }}
+        >
+          <input className="campo-nome" aria-label="Seu nome" value={rascunho} onChange={(e) => setRascunho(e.target.value)} maxLength={40} autoFocus />
+          <button className="btn" type="submit" style={{ width: "auto", fontSize: 17, padding: "10px 14px 8px" }} disabled={!limparNome(rascunho)}>Salvar</button>
+        </form>
+      ) : (
+        <button className="link-teste" style={{ textAlign: "left", marginTop: 4 }} onClick={() => { setRascunho(nome); setEditando(true); }}>
+          Não é você? Trocar nome
+        </button>
+      )}
       <p style={{ fontSize: 14, color: "var(--creme-sec)", margin: "9px 0 0" }}>
         {terminou
           ? "O festival deste ano terminou. Obrigado por ter vindo!"
