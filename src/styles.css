@@ -162,3 +162,13 @@ h2.disp{font-size:26px;margin:0}
 .campo-nome{width:100%;min-width:0;font:inherit;font-size:16px;color:var(--creme);background:rgba(0,0,0,.25);border:1.5px dashed var(--linha);border-radius:14px;padding:12px 14px;text-align:center}
 .campo-nome:focus{outline:none;border-color:var(--caramelo);border-style:solid}
 .link-teste{background:none;color:var(--creme-fraco);font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+
+/* ---------- hotéis (Onde ficar) ---------- */
+.hotel-aviso{font-size:12.5px;line-height:1.45;color:var(--creme-sec);margin:8px 0 0;padding:9px 11px;border:1.5px dashed var(--linha);border-radius:10px;background:rgba(0,0,0,.2)}
+.hotel-accor{border-color:var(--caramelo)}
+.selo-accor{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--couro-800);background:var(--caramelo);border-radius:999px;padding:4px 10px}
+.selo-ic{font-size:12px}
+.selo-ex{font-weight:600;text-transform:none;letter-spacing:0;background:rgba(0,0,0,.18);border-radius:999px;padding:1px 7px;color:var(--couro-800)}
+.cupom{display:flex;flex-direction:column;gap:3px;margin-top:10px;padding:9px 11px;border:1.5px dashed var(--caramelo);border-radius:10px;background:rgba(0,0,0,.22)}
+.cupom-cod{font-family:inherit;font-weight:700;letter-spacing:.08em;color:var(--caramelo-luz);font-size:13px}
+.cupom-txt{font-size:12px;color:var(--creme-fraco);line-height:1.4}

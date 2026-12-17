@@ -1,4 +1,5 @@
-import { DIVERSAO, FOTO_DIVERSAO, LINKS, ONDE_FICAR, PARCEIROS, REGRAS, REGRAS_INGRESSO, SETORES } from "../dados/festival";
+import { CUPOM_ACCOR, DIVERSAO, FOTO_DIVERSAO, HOTEIS, HOTEIS_AVISO, HOTEIS_FONTE, LINKS, ONDE_FICAR, PARCEIROS, REGRAS, REGRAS_INGRESSO, SETORES } from "../dados/festival";
+import { linkMapa } from "../dados/conhecer";
 
 function Regras({ lista }: { lista: typeof REGRAS }) {
   return (
@@ -74,6 +75,32 @@ export function Festival() {
         {ONDE_FICAR.dicas.map((d) => <li key={d}>{d}</li>)}
       </ul>
       <p style={{ fontSize: 12.5, color: "var(--creme-fraco)", margin: "8px 0 0" }}>{ONDE_FICAR.parceiros}</p>
+
+      <div className="eyebrow" style={{ marginTop: 18 }}>Hotéis</div>
+      <p className="hotel-aviso">{HOTEIS_AVISO}</p>
+      {HOTEIS.map((h) => (
+        <div key={h.nome} className={h.accor ? "card card-pad hotel hotel-accor" : "card card-pad hotel"} style={{ marginTop: 10 }}>
+          {h.accor && (
+            <div className="selo-accor" aria-label="Accor preferencial, exemplo">
+              <span className="selo-ic" aria-hidden="true">★</span> Accor preferencial <span className="selo-ex">exemplo</span>
+            </div>
+          )}
+          <div style={{ fontSize: 15, fontWeight: 600, marginTop: h.accor ? 8 : 0 }}>{h.nome}</div>
+          <div style={{ fontSize: 12, color: "var(--creme-fraco)", marginTop: 2 }}>{h.rede} · {h.cidade}</div>
+          <div style={{ fontSize: 12.5, color: "var(--creme-sec)", marginTop: 5, lineHeight: 1.4 }}>{h.endereco}</div>
+          {h.accor && (
+            <div className="cupom">
+              <span className="cupom-cod">{CUPOM_ACCOR.codigo}</span>
+              <span className="cupom-txt">{CUPOM_ACCOR.texto}</span>
+            </div>
+          )}
+          <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+            <a className="chip" href={h.site} target="_blank" rel="noopener noreferrer">Site do hotel ↗</a>
+            <a className="chip" href={linkMapa(h.nome, `${h.endereco}, ${h.cidade}`)} target="_blank" rel="noopener noreferrer">Ver no mapa ↗</a>
+          </div>
+        </div>
+      ))}
+      <p style={{ fontSize: 12.5, color: "var(--creme-fraco)", margin: "10px 0 0", lineHeight: 1.45 }}>{HOTEIS_FONTE}</p>
 
       <div className="rule" />
       <div className="eyebrow">Fale com o festival</div>
