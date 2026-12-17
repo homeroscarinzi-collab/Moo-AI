@@ -1,0 +1,137 @@
+/* Identidade visual do MOO.AI, herdada do protótipo navegável (nov/2026). */
+/* Selaria: couro escuro, costura tracejada, caramelo e brasa. Moldura de celular no desktop, tela cheia no telefone. */
+:root{
+  --couro-900:#1C0D07; --couro-800:#2B1810; --couro-700:#3C2317; --couro-600:#4E2F1D;
+  --caramelo:#C0863A; --caramelo-luz:#DCA85A;
+  --creme:#F4E6CA; --creme-sec:#C6AE88; --creme-fraco:#917A5C;
+  --brasa:#C2501C; --azul:#487C94; --azul-luz:#79ACC2;
+  --ok:#7A9A52; --alerta:#C9823A; --cheio:#B8472A;
+  --linha:rgba(198,174,136,.28);
+  --d:'Bevan',Georgia,serif; --s:'Yellowtail',cursive; --b:'Barlow',system-ui,-apple-system,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--couro-900);color:var(--creme);font-family:var(--b);
+  display:flex;align-items:center;justify-content:center;
+}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--caramelo-luz);outline-offset:2px}
+
+.grao{
+  background-color:var(--couro-800);
+  background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px),radial-gradient(rgba(0,0,0,.22) 1px,transparent 1px);
+  background-size:7px 7px,11px 11px;background-position:0 0,3px 4px;
+}
+
+/* ---------- moldura ---------- */
+.device{
+  width:min(392px,100%);height:100%;max-height:860px;
+  position:relative;display:flex;flex-direction:column;overflow:hidden;
+  background-color:var(--couro-800);
+  background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px),radial-gradient(rgba(0,0,0,.22) 1px,transparent 1px);
+  background-size:7px 7px,11px 11px;background-position:0 0,3px 4px;
+}
+@media (min-width:600px) and (min-height:700px){
+  .device{height:min(844px,100%);border-radius:34px;border:1px solid rgba(244,230,202,.22);box-shadow:0 30px 70px rgba(0,0,0,.6)}
+}
+
+/* ---------- barra de status falsa ---------- */
+.statusbar{display:flex;justify-content:space-between;align-items:center;padding:max(8px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-left,0px)) 4px max(16px,env(safe-area-inset-right,0px));font-size:12px;font-weight:600;color:var(--creme-sec);letter-spacing:.02em;flex:0 0 auto}
+
+/* ---------- área de conteúdo ---------- */
+.view{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:0 max(16px,env(safe-area-inset-left,0px)) 18px max(16px,env(safe-area-inset-right,0px))}
+.view::-webkit-scrollbar{width:0}
+
+/* ---------- tipografia ---------- */
+.disp{font-family:var(--d);text-transform:uppercase;letter-spacing:.01em;line-height:1.05;text-wrap:balance}
+.scr{font-family:var(--s);text-transform:none;letter-spacing:0}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--creme-fraco)}
+h1.disp{font-size:27px;margin:0}
+h2.disp{font-size:19px;margin:0}
+
+/* ---------- costura ---------- */
+.stitch{border:1.5px dashed var(--linha);border-radius:10px}
+.rule{height:0;border-top:1.5px dashed var(--linha);margin:14px 0}
+
+/* ---------- cartões ---------- */
+.card{background:rgba(0,0,0,.26);border:1px solid rgba(244,230,202,.12);border-radius:12px;overflow:hidden}
+.card-pad{padding:13px 14px}
+
+/* ---------- selo ---------- */
+.selo{background:var(--caramelo);color:#2B1810;border-radius:10px;padding:14px 12px;text-align:center;box-shadow:inset 0 0 0 1.5px rgba(43,24,16,.35),inset 0 0 0 4px var(--caramelo)}
+.selo .n{font-family:var(--d);font-size:34px;line-height:1;display:block;font-variant-numeric:tabular-nums}
+.selo .l{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin-top:5px;display:block;opacity:.8}
+
+/* ---------- chips / pílulas ---------- */
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{border:1.5px dashed var(--linha);border-radius:999px;padding:7px 13px;font-size:13px;color:var(--creme-sec);background:rgba(0,0,0,.2)}
+.chip[aria-pressed="true"]{background:var(--caramelo);color:#2B1810;border-color:var(--caramelo);border-style:solid;font-weight:600}
+.scroller{display:flex;gap:7px;overflow-x:auto;padding-bottom:3px;margin:0 -16px;padding-left:16px;padding-right:16px}
+.scroller::-webkit-scrollbar{height:0}
+.scroller .chip{white-space:nowrap;flex:0 0 auto}
+
+.btn{background:var(--azul);color:#0F1E25;font-weight:700;border-radius:999px;padding:13px 20px;font-size:15px;width:100%;text-align:center;letter-spacing:.01em}
+.btn.sec{background:none;border:1.5px dashed var(--linha);color:var(--creme-sec);font-weight:500}
+
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
+.t-agora{background:var(--brasa);color:#fff}
+.t-ok{background:rgba(122,154,82,.2);color:#A8C47C}
+.t-med{background:rgba(201,130,58,.2);color:var(--alerta)}
+.t-alto{background:rgba(184,71,42,.22);color:#E08062}
+
+.fav{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1.5px dashed var(--linha);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--creme-fraco);line-height:1}
+.fav[aria-pressed="true"]{background:var(--brasa);border-color:var(--brasa);border-style:solid;color:#fff}
+
+/* ---------- navegação ---------- */
+.nav{flex:0 0 auto;display:flex;background:rgba(0,0,0,.45);border-top:1.5px dashed var(--linha);padding:7px max(10px,env(safe-area-inset-left,0px)) 7px max(10px,env(safe-area-inset-right,0px))}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;font-size:10px;font-weight:600;letter-spacing:.03em;color:var(--creme-fraco);border-radius:8px}
+.nav button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav button[aria-current="page"]{color:var(--caramelo-luz)}
+
+/* ---------- agenda ---------- */
+.slot{display:flex;gap:11px;padding:11px 0;border-bottom:1.5px dashed var(--linha)}
+.hora{flex:0 0 46px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--caramelo-luz);padding-top:2px}
+.slot .meio{flex:1;min-width:0}
+.slot .nome{font-size:15px;font-weight:600;line-height:1.25}
+.slot .palco{font-size:12px;color:var(--creme-fraco);margin-top:2px}
+.aviso{background:rgba(194,80,28,.16);border:1.5px dashed rgba(194,80,28,.5);border-radius:10px;padding:11px 12px;font-size:13px;line-height:1.45;color:#EBB69C}
+.aviso b{color:#F4E6CA;font-weight:600}
+
+/* ---------- comida ---------- */
+.item{display:flex;gap:11px;padding:12px 0;border-bottom:1.5px dashed var(--linha);align-items:flex-start}
+.thumb{flex:0 0 54px;height:54px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--d);font-size:17px;color:rgba(0,0,0,.45)}
+
+/* ---------- concierge ---------- */
+.msg{max-width:84%;padding:11px 13px;border-radius:14px;font-size:14px;line-height:1.5}
+.msg.eu{margin-left:auto;background:var(--azul);color:#0F1E25;border-bottom-right-radius:4px}
+.msg.ia{background:rgba(0,0,0,.3);border:1px solid rgba(244,230,202,.13);border-bottom-left-radius:4px}
+.rec{display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.3);border:1px solid rgba(244,230,202,.13);border-radius:11px;padding:10px;margin-top:7px}
+.composer{display:flex;gap:8px;align-items:center;border:1.5px dashed var(--linha);border-radius:999px;padding:5px 5px 5px 15px;background:rgba(0,0,0,.25)}
+.composer input{flex:1;min-width:0;background:none;border:none;color:var(--creme);font:inherit;font-size:14px;padding:8px 0}
+.composer input::placeholder{color:var(--creme-fraco)}
+.composer button{flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:var(--brasa);color:#fff;font-size:16px}
+
+/* ---------- mapa ---------- */
+.mapa{width:100%;border-radius:12px;border:1.5px dashed var(--linha);background:rgba(0,0,0,.3);display:block}
+.mapa text{font-family:var(--b);font-weight:700;fill:var(--creme);pointer-events:none}
+.mapa .zona{cursor:pointer}
+.mapa .zona rect,.mapa .zona circle,.mapa .zona polygon{transition:opacity .15s}
+.mapa .zona:hover rect,.mapa .zona[data-sel="1"] rect{opacity:.95}
+
+.vazio{text-align:center;padding:26px 14px;color:var(--creme-fraco);font-size:14px;line-height:1.5}
+
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- acréscimos do app ---------- */
+.regras{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;text-align:left}
+.regras li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:var(--creme-sec)}
+.regras li b{color:var(--creme);font-weight:600}
+.regras .ic{flex:0 0 24px;height:24px;border-radius:50%;background:rgba(192,134,58,.18);color:var(--caramelo-luz);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.contagem{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.contagem .selo{padding:12px 6px}
+.contagem .selo .n{font-size:28px}
+.em-breve{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--creme-fraco);margin-top:6px;display:block}
+.btn:disabled{opacity:.45;cursor:default}

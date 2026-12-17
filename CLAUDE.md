@@ -1,0 +1,26 @@
+# MOO.AI — instruções para o Claude Code
+
+App do participante do Mr. Moo Festival 2027. O dono do projeto (Homero) não é programador:
+responda sempre em português simples, sem jargão, e explique o que mudou em termos do que a
+pessoa vê na tela.
+
+## Regras do festival (nunca violar)
+- Um único dia: 22 de maio de 2027, das 13h às 19h, em São José dos Campos (SP).
+- All inclusive: **nunca mostrar preço** em nenhuma tela.
+- Proibida a entrada de menores de 18 anos.
+- Não é permitido sair e entrar novamente.
+- Participante de teste: **Bruno Moo**. Nunca usar nomes de pessoas reais como dado de teste.
+- Line-up de 2027 não anunciado: atrações são fictícias, exceto Jorge & Mateus (visto no
+  Instagram do festival, a confirmar). Não inventar nomes de artistas reais.
+- "Amag.AI" não existe e nunca deve aparecer.
+
+## Como o projeto é feito
+- PWA (abre por link e vira ícone no celular), não app de loja.
+- React + TypeScript + Vite. `npm run dev` para ver, `npm run build` para gerar a pasta `dist/`.
+- Dados do festival ficam em `src/dados/festival.ts`. Trocar dados = mexer só ali.
+- Cada tela é um arquivo em `src/telas/`. Visual (couro, caramelo, brasa) em `src/styles.css`.
+- Ainda sem servidor: favoritos ficam guardados no próprio celular.
+
+## Jeito de trabalhar
+- Uma tela ou mudança por vez. Rode `npm run build` antes de dizer que terminou.
+- Não reescrever o que já funciona sem pedir.

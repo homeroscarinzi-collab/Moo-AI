@@ -1,0 +1,48 @@
+import { FESTIVAL, REGRAS, PARTICIPANTE_TESTE } from "../dados/festival";
+import { faltaParaFestival } from "../lib/tempo";
+import { useAgora } from "../lib/useAgora";
+
+export function BoasVindas({ onEntrar }: { onEntrar: () => void }) {
+  const falta = faltaParaFestival(useAgora());
+
+  return (
+    <div style={{ padding: "30px 0 0", textAlign: "center" }}>
+      <div className="eyebrow">{FESTIVAL.cidade}</div>
+      <div className="scr" style={{ fontSize: 40, color: "var(--azul-luz)", lineHeight: 0.9, margin: "14px 0 -4px" }}>
+        Viva o
+      </div>
+      <h1 className="disp" style={{ fontSize: "clamp(24px, 7.6vw, 34px)" }}>Extraordinário</h1>
+      <div className="disp" style={{ fontSize: 15, color: "var(--caramelo)", marginTop: 10 }}>
+        22 de maio de 2027 · 13h às 19h
+      </div>
+
+      <div className="contagem" style={{ margin: "24px 0 0" }} aria-label="Contagem regressiva">
+        <div className="selo"><span className="n">{falta.dias}</span><span className="l">dias</span></div>
+        <div className="selo"><span className="n">{falta.horas}</span><span className="l">horas</span></div>
+        <div className="selo"><span className="n">{falta.minutos}</span><span className="l">min</span></div>
+      </div>
+
+      <p style={{ fontSize: 14.5, lineHeight: 1.6, color: "var(--creme-sec)", margin: "22px 4px 0" }}>
+        O maior churrasco do mundo. Seis horas, quatro palcos ao mesmo tempo e centenas de estações.
+        O MOO.AI existe para você não perder o que importa.
+      </p>
+
+      <div className="rule" />
+      <ul className="regras">
+        {REGRAS.map((r) => (
+          <li key={r.titulo}>
+            <span className="ic">{r.icone}</span>
+            <span><b>{r.titulo}.</b> {r.texto}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 10 }}>
+        <button className="btn" onClick={onEntrar}>Entrar como {PARTICIPANTE_TESTE.nome}</button>
+        <p style={{ fontSize: 11.5, color: "var(--creme-fraco)", margin: 0, lineHeight: 1.45 }}>
+          Versão de teste. O acesso pelo ingresso comprado entra quando a integração com a Ingresse estiver definida.
+        </p>
+      </div>
+    </div>
+  );
+}
