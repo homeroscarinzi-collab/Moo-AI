@@ -8,7 +8,7 @@ import { Comida } from "./telas/Comida";
 import { Festival } from "./telas/Festival";
 import { Conhecer } from "./telas/Conhecer";
 import { Concierge } from "./componentes/Concierge";
-import { lerNome, gravarNome } from "./lib/participante";
+import { lerNome, gravarNome, limparNome } from "./lib/participante";
 import { destinoAtual, empilhar, trocar, type Aba, type Destino } from "./lib/navegacao";
 
 export type { Aba };
@@ -69,10 +69,11 @@ export default function App() {
   const entrar = (novoNome: string) => {
     gravarNome(novoNome);
     gravar(CHAVE_ENTROU, "1");
-    setNome(lerNome());
+    // Usa o nome digitado, não o que foi lido de volta: se o navegador não guardar, o nome vale mesmo assim.
+    setNome(limparNome(novoNome));
     setEntrou(true);
   };
-  const trocarNome = (novoNome: string) => { gravarNome(novoNome); setNome(lerNome()); };
+  const trocarNome = (novoNome: string) => { gravarNome(novoNome); setNome(limparNome(novoNome)); };
 
   return (
     <div className="device">
