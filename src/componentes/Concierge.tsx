@@ -8,19 +8,38 @@ const BOAS_VINDAS: Msg = {
   texto: "Oi, eu sou o MOO Concierge. Pergunte o que quiser sobre o festival: shows, comida, bebida, regras, ingressos ou setores.",
 };
 
+function Balao({ m }: { m: Msg }) {
+  return (
+    <div className={`msg ${m.de}`} style={{ marginTop: 8 }}>
+      {m.texto}
+      {m.link && (
+        <a href={m.link.url} target="_blank" rel="noopener noreferrer" className="concierge-link">{m.link.nome} ↗</a>
+      )}
+    </div>
+  );
+}
+
 export function Concierge({ favs }: { favs: string[] }) {
   const [aberto, setAberto] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([BOAS_VINDAS]);
   const [texto, setTexto] = useState("");
-  const fim = useRef<HTMLDivElement>(null);
+  const [verAnteriores, setVerAnteriores] = useState(false);
+  const conversa = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { fim.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, aberto]);
+  // Mostra só a última pergunta e a resposta. As anteriores ficam recolhidas num botão.
+  const ultimaPergunta = msgs.map((m) => m.de).lastIndexOf("eu");
+  const anteriores = ultimaPergunta > 0 ? msgs.slice(1, ultimaPergunta) : [];
+  const visiveis = ultimaPergunta > 0 ? msgs.slice(ultimaPergunta) : msgs;
+  const qtdAnteriores = anteriores.filter((m) => m.de === "eu").length;
+
+  useEffect(() => { conversa.current?.scrollTo({ top: 0 }); }, [msgs, aberto]);
 
   const perguntar = (p: string) => {
     const q = p.trim();
     if (!q) return;
     setMsgs((m) => [...m, { de: "eu", texto: q }, { de: "ia", ...responder(q, favs) }]);
     setTexto("");
+    setVerAnteriores(false);
   };
 
   if (!aberto) {
@@ -45,21 +64,25 @@ export function Concierge({ favs }: { favs: string[] }) {
         <button onClick={() => setAberto(false)} aria-label="Fechar" className="concierge-fechar">×</button>
       </div>
 
-      <div className="concierge-conversa">
-        {msgs.map((m, i) => (
-          <div key={i} className={`msg ${m.de}`} style={{ marginTop: 8 }}>
-            {m.texto}
-            {m.link && (
-              <a href={m.link.url} target="_blank" rel="noopener noreferrer" className="concierge-link">{m.link.nome} ↗</a>
-            )}
-          </div>
-        ))}
-        {msgs.length <= 3 && (
-          <div className="chips" style={{ marginTop: 14 }}>
-            {SUGESTOES.map((s) => <button key={s} className="chip" onClick={() => perguntar(s)}>{s}</button>)}
+      <div className="concierge-conversa" ref={conversa}>
+        {qtdAnteriores > 0 && (
+          <button className="concierge-anteriores" onClick={() => setVerAnteriores((v) => !v)}>
+            {verAnteriores ? "Esconder perguntas anteriores" : `Ver ${qtdAnteriores} pergunta${qtdAnteriores > 1 ? "s" : ""} anterior${qtdAnteriores > 1 ? "es" : ""}`}
+          </button>
+        )}
+        {verAnteriores && (
+          <div className="concierge-historico">
+            {anteriores.map((m, i) => <Balao key={i} m={m} />)}
           </div>
         )}
-        <div ref={fim} />
+        {visiveis.map((m, i) => <Balao key={`v${ultimaPergunta}-${i}`} m={m} />)}
+
+        <div className="eyebrow" style={{ marginTop: 18 }}>{ultimaPergunta > 0 ? "Outras perguntas" : "Sugestões"}</div>
+        <div className="chips" style={{ marginTop: 8 }}>
+          {SUGESTOES.filter((s) => s !== msgs[ultimaPergunta]?.texto).map((s) => (
+            <button key={s} className="chip" onClick={() => perguntar(s)}>{s}</button>
+          ))}
+        </div>
       </div>
 
       <form className="composer" style={{ margin: "8px 16px 12px" }} onSubmit={(e) => { e.preventDefault(); perguntar(texto); }}>

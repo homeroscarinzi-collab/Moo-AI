@@ -168,7 +168,7 @@ export function responder(pergunta: string, favs: string[], agora = new Date()):
 
   // 10. Setores
   if (tem(t, "vip", "mesa", "setor", "extraordinario", "camarote", "diferenca")) {
-    return { texto: SETORES.map((s) => `${s.nome}: ${lista(s.itens.map((i) => (/^(Rock|Moo)/.test(i) ? i : i.charAt(0).toLowerCase() + i.slice(1))))}.`).join(" ") };
+    return { texto: SETORES.map((s) => `${s.nome}: ${lista(s.itens.map((i) => (/^(Rock|Moo)/.test(i) ? i : i.charAt(0).toLowerCase() + i.slice(1))))}.`).join("\n\n") };
   }
 
   // 11. Diversão
