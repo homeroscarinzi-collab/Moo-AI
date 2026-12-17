@@ -42,8 +42,8 @@ export function BoasVindas({ onEntrar }: { onEntrar: () => void }) {
 
       <div style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 10 }}>
         <button className="btn" onClick={onEntrar}>Entrar como {PARTICIPANTE_TESTE.nome}</button>
-        <p style={{ fontSize: 11.5, color: "var(--creme-fraco)", margin: 0, lineHeight: 1.45 }}>
-          Versão de teste. O acesso pelo ingresso comprado entra quando a integração com a Ingresse estiver definida.
+        <p style={{ fontSize: 12.5, color: "var(--creme-fraco)", margin: 0, lineHeight: 1.45 }}>
+          Versão de teste. O acesso pelo ingresso comprado entra quando a integração com a Ingresse estiver definida. Privacidade: nesta versão, seus favoritos, seu setor e a conversa com o Concierge ficam só neste aparelho e não são enviados a ninguém. Você pode apagar tudo na aba Festival.
         </p>
       </div>
     </div>
