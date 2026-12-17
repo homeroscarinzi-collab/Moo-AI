@@ -24,7 +24,7 @@ export default function App() {
   return (
     <div className="device">
       <div className="statusbar">
-        <span style={{ fontFamily: "var(--d)", fontSize: 11, letterSpacing: ".08em", color: "var(--caramelo)" }}>MR.MOO</span>
+        <img src={`${import.meta.env.BASE_URL}logo-mrmoo.png`} alt="Mr. Moo Festival, o maior churrasco do mundo pelo Guinness World Records" className="logo-topo" />
         <span>22 MAI 2027</span>
       </div>
 

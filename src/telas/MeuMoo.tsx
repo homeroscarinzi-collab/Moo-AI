@@ -30,7 +30,7 @@ export function MeuMoo({ favs, irPara }: Props) {
       {proximo ? (
         <div className="card card-pad" style={{ marginTop: 18, display: "flex", gap: 12, alignItems: "center" }}>
           <div className="selo" style={{ flex: "0 0 76px", padding: "9px 6px" }}>
-            <span className="n" style={{ fontSize: 22 }}>{hora(proximo.ini)}</span>
+            <span className="n" style={{ fontSize: 30 }}>{hora(proximo.ini)}</span>
             <span className="l" style={{ fontSize: 9, letterSpacing: ".1em" }}>no dia 22</span>
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -76,7 +76,7 @@ export function MeuMoo({ favs, irPara }: Props) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 9, marginTop: 10 }}>
         {([["comida", "Comida", "Estações e bares"], ["festival", "Diversão", "Balão, roda, tirolesa"], ["festival", "Setores", "Extra, VIP, Mesas"]] as [Aba, string, string][]).map(([aba, t, sub]) => (
           <button key={t} className="stitch" onClick={() => irPara(aba)} style={{ padding: "13px 8px", textAlign: "center", background: "rgba(0,0,0,.22)" }}>
-            <div className="disp" style={{ fontSize: 13, color: "var(--caramelo-luz)" }}>{t}</div>
+            <div className="disp" style={{ fontSize: 18, color: "var(--caramelo-luz)" }}>{t}</div>
             <div style={{ fontSize: 10.5, color: "var(--creme-fraco)", marginTop: 4, lineHeight: 1.3 }}>{sub}</div>
           </button>
         ))}

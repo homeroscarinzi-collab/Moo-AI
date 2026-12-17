@@ -39,7 +39,7 @@ export function Comida() {
       <div className="rule" />
       <div className="eyebrow">Open bar premium</div>
       <div className="card card-pad" style={{ marginTop: 10 }}>
-        <div className="disp" style={{ fontSize: 17, color: "var(--caramelo-luz)" }}>Mais de 200 m de bares</div>
+        <div className="disp" style={{ fontSize: 24, color: "var(--caramelo-luz)" }}>Mais de 200 m de bares</div>
         <div className="chips" style={{ marginTop: 12 }}>
           {BEBIDAS.map((b) => <span key={b} className="chip">{b}</span>)}
         </div>

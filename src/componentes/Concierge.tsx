@@ -38,7 +38,7 @@ export function Concierge({ favs }: { favs: string[] }) {
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
           <div className="concierge-avatar">AI</div>
           <div>
-            <div className="disp" style={{ fontSize: 15 }}>MOO Concierge</div>
+            <div className="disp" style={{ fontSize: 21 }}>MOO Concierge</div>
             <div style={{ fontSize: 11.5, color: "var(--creme-fraco)" }}>Responde com as informações oficiais do festival</div>
           </div>
         </div>

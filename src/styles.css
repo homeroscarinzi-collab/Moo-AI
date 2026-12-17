@@ -1,13 +1,15 @@
 /* Identidade visual do MOO.AI, herdada do protótipo navegável (nov/2026). */
 /* Selaria: couro escuro, costura tracejada, caramelo e brasa. Moldura de celular no desktop, tela cheia no telefone. */
 :root{
-  --couro-900:#1C0D07; --couro-800:#2B1810; --couro-700:#3C2317; --couro-600:#4E2F1D;
-  --caramelo:#C0863A; --caramelo-luz:#DCA85A;
-  --creme:#F4E6CA; --creme-sec:#C6AE88; --creme-fraco:#917A5C;
-  --brasa:#C2501C; --azul:#487C94; --azul-luz:#79ACC2;
-  --ok:#7A9A52; --alerta:#C9823A; --cheio:#B8472A;
-  --linha:rgba(198,174,136,.28);
-  --d:'Bevan',Georgia,serif; --s:'Yellowtail',cursive; --b:'Barlow',system-ui,-apple-system,sans-serif;
+  /* Paleta do site oficial mrmoofestival.com */
+  --couro-900:#24130F; --couro-800:#351E19; --couro-700:#45281F; --couro-600:#6E2E20;
+  --caramelo:#BB7130; --caramelo-luz:#F2A413;
+  --creme:#FCDFC0; --creme-sec:#E2C2A2; --creme-fraco:#A88B72;
+  --brasa:#AC1B1B; --azul:#316E87; --azul-luz:#7CC0DC;
+  --ok:#7A9A52; --alerta:#F2A413; --cheio:#AC1B1B;
+  --linha:rgba(252,223,192,.26);
+  /* Títulos: Bebas Neue (parecida com a Mounth do site, que é exclusiva). Texto: Space Grotesk, a mesma do site. */
+  --d:'Bebas Neue',Impact,sans-serif; --s:'Yellowtail',cursive; --b:'Space Grotesk',system-ui,-apple-system,sans-serif;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -45,11 +47,11 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .view::-webkit-scrollbar{width:0}
 
 /* ---------- tipografia ---------- */
-.disp{font-family:var(--d);text-transform:uppercase;letter-spacing:.01em;line-height:1.05;text-wrap:balance}
+.disp{font-family:var(--d);font-weight:400;text-transform:uppercase;letter-spacing:.02em;line-height:1;text-wrap:balance}
 .scr{font-family:var(--s);text-transform:none;letter-spacing:0}
 .eyebrow{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--creme-fraco)}
-h1.disp{font-size:27px;margin:0}
-h2.disp{font-size:19px;margin:0}
+h1.disp{font-size:40px;margin:0}
+h2.disp{font-size:26px;margin:0}
 
 /* ---------- costura ---------- */
 .stitch{border:1.5px dashed var(--linha);border-radius:10px}
@@ -60,19 +62,19 @@ h2.disp{font-size:19px;margin:0}
 .card-pad{padding:13px 14px}
 
 /* ---------- selo ---------- */
-.selo{background:var(--caramelo);color:#2B1810;border-radius:10px;padding:14px 12px;text-align:center;box-shadow:inset 0 0 0 1.5px rgba(43,24,16,.35),inset 0 0 0 4px var(--caramelo)}
-.selo .n{font-family:var(--d);font-size:34px;line-height:1;display:block;font-variant-numeric:tabular-nums}
+.selo{background:var(--caramelo);color:var(--couro-800);border-radius:10px;padding:14px 12px;text-align:center;box-shadow:inset 0 0 0 1.5px rgba(43,24,16,.35),inset 0 0 0 4px var(--caramelo)}
+.selo .n{font-family:var(--d);font-size:44px;line-height:1;display:block;font-variant-numeric:tabular-nums}
 .selo .l{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin-top:5px;display:block;opacity:.8}
 
 /* ---------- chips / pílulas ---------- */
 .chips{display:flex;gap:7px;flex-wrap:wrap}
 .chip{border:1.5px dashed var(--linha);border-radius:999px;padding:7px 13px;font-size:13px;color:var(--creme-sec);background:rgba(0,0,0,.2)}
-.chip[aria-pressed="true"]{background:var(--caramelo);color:#2B1810;border-color:var(--caramelo);border-style:solid;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--caramelo);color:var(--couro-800);border-color:var(--caramelo);border-style:solid;font-weight:600}
 .scroller{display:flex;gap:7px;overflow-x:auto;padding-bottom:3px;margin:0 -16px;padding-left:16px;padding-right:16px}
 .scroller::-webkit-scrollbar{height:0}
 .scroller .chip{white-space:nowrap;flex:0 0 auto}
 
-.btn{background:var(--azul);color:#0F1E25;font-weight:700;border-radius:999px;padding:13px 20px;font-size:15px;width:100%;text-align:center;letter-spacing:.01em}
+.btn{background:var(--brasa);color:var(--creme);font-family:var(--d);font-size:20px;letter-spacing:.04em;text-transform:uppercase;border-radius:16px;padding:14px 20px 12px;width:100%;text-align:center;box-shadow:0 0 10px rgba(0,0,0,.5)}
 .btn.sec{background:none;border:1.5px dashed var(--linha);color:var(--creme-sec);font-weight:500}
 
 .tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
@@ -105,7 +107,7 @@ h2.disp{font-size:19px;margin:0}
 
 /* ---------- concierge ---------- */
 .msg{max-width:84%;padding:11px 13px;border-radius:14px;font-size:14px;line-height:1.5}
-.msg.eu{margin-left:auto;background:var(--azul);color:#0F1E25;border-bottom-right-radius:4px}
+.msg.eu{margin-left:auto;background:var(--azul);color:var(--creme);border-bottom-right-radius:4px}
 .msg.ia{background:rgba(0,0,0,.3);border:1px solid rgba(244,230,202,.13);border-bottom-left-radius:4px}
 .rec{display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.3);border:1px solid rgba(244,230,202,.13);border-radius:11px;padding:10px;margin-top:7px}
 .composer{display:flex;gap:8px;align-items:center;border:1.5px dashed var(--linha);border-radius:999px;padding:5px 5px 5px 15px;background:rgba(0,0,0,.25)}
@@ -132,17 +134,20 @@ h2.disp{font-size:19px;margin:0}
 .regras .ic{flex:0 0 24px;height:24px;border-radius:50%;background:rgba(192,134,58,.18);color:var(--caramelo-luz);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
 .contagem{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .contagem .selo{padding:12px 6px}
-.contagem .selo .n{font-size:28px}
+.contagem .selo .n{font-size:42px}
 .em-breve{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--creme-fraco);margin-top:6px;display:block}
 .btn:disabled{opacity:.45;cursor:default}
 
 /* ---------- MOO Concierge ---------- */
-.concierge-botao{position:absolute;right:14px;bottom:74px;z-index:5;display:flex;align-items:center;gap:7px;background:var(--azul);color:#0F1E25;font-weight:700;font-size:13.5px;border-radius:999px;padding:11px 16px 11px 13px;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.concierge-botao{position:absolute;right:14px;bottom:74px;z-index:5;display:flex;align-items:center;gap:7px;background:var(--brasa);color:var(--creme);font-family:var(--d);letter-spacing:.04em;text-transform:uppercase;font-size:17px;border-radius:999px;padding:11px 16px 11px 13px;box-shadow:0 8px 22px rgba(0,0,0,.45)}
 .concierge-botao svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .concierge-painel{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;background-color:var(--couro-900);background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px);background-size:7px 7px}
 .concierge-topo{display:flex;justify-content:space-between;align-items:center;padding:max(14px,env(safe-area-inset-top,0px)) 16px 12px;border-bottom:1.5px dashed var(--linha)}
-.concierge-avatar{width:34px;height:34px;border-radius:50%;background:var(--azul);color:#0F1E25;display:flex;align-items:center;justify-content:center;font-family:var(--d);font-size:13px}
+.concierge-avatar{width:34px;height:34px;border-radius:50%;background:var(--azul);color:var(--creme);display:flex;align-items:center;justify-content:center;font-family:var(--d);font-size:13px}
 .concierge-fechar{font-size:26px;line-height:1;color:var(--creme-sec);width:40px;height:40px}
 .concierge-conversa{flex:1;overflow-y:auto;padding:8px 16px 4px}
 .concierge-link{display:block;margin-top:8px;font-weight:600;color:var(--azul-luz);text-decoration:none}
 .concierge-painel .composer{margin-bottom:max(12px,env(safe-area-inset-bottom,0px))!important}
+
+.logo-topo{height:32px;width:auto;display:block}
+.logo-grande{width:min(300px,86%);height:auto;display:block;margin:0 auto}

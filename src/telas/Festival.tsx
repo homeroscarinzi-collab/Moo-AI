@@ -21,7 +21,7 @@ export function Festival() {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 9, marginTop: 10 }}>
         {DIVERSAO.map((d) => (
           <div key={d.nome} className="stitch" style={{ padding: "12px 10px", background: "rgba(0,0,0,.22)" }}>
-            <div className="disp" style={{ fontSize: 13, color: "var(--caramelo-luz)" }}>{d.nome}</div>
+            <div className="disp" style={{ fontSize: 18, color: "var(--caramelo-luz)" }}>{d.nome}</div>
             <div style={{ fontSize: 11.5, color: "var(--creme-fraco)", marginTop: 5, lineHeight: 1.35 }}>{d.texto}</div>
           </div>
         ))}
@@ -31,7 +31,7 @@ export function Festival() {
       <div className="eyebrow">Setores</div>
       {SETORES.map((s) => (
         <div key={s.nome} className="card card-pad" style={{ marginTop: 10 }}>
-          <div className="disp" style={{ fontSize: 17 }}>{s.nome}</div>
+          <div className="disp" style={{ fontSize: 24 }}>{s.nome}</div>
           <ul style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: 13.5, lineHeight: 1.55, color: "var(--creme-sec)" }}>
             {s.itens.map((i) => <li key={i}>{i}</li>)}
           </ul>

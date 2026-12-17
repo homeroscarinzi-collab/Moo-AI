@@ -25,7 +25,7 @@ pessoa vê na tela.
   fica em `src/componentes/Instalar.tsx`.
 - React + TypeScript + Vite. `npm run dev` para ver, `npm run build` para gerar a pasta `dist/`.
 - Dados do festival ficam em `src/dados/festival.ts`. Trocar dados = mexer só ali.
-- Telas em `src/telas/`: BoasVindas, MeuMoo, Agenda, Comida, Festival. Visual (couro, caramelo, brasa) em `src/styles.css`.
+- Telas em `src/telas/`: BoasVindas, MeuMoo, Agenda, Comida, Festival. Visual em `src/styles.css`, alinhado ao site oficial: marrom #351E19, creme #FCDFC0, caramelo #BB7130, vermelho #AC1B1B nos botões, títulos em Bebas Neue (no lugar da Mounth, fonte exclusiva do site) e texto em Space Grotesk. Logo oficial em `public/logo-mrmoo.png`.
 - Ainda sem servidor: favoritos ficam guardados no próprio celular.
 - MOO Concierge (botão "Pergunte" em todas as telas): `src/componentes/Concierge.tsx` (tela) e
   `src/lib/concierge.ts` (respostas). Versão 1 sem IA externa: responde só com os dados de

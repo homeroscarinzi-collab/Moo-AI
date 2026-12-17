@@ -7,14 +7,14 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["icone.svg", "icone-192.png", "icone-512.png"],
+      includeAssets: ["icone-192.png", "icone-512.png", "logo-mrmoo.png"],
       manifest: {
         name: "MOO.AI · Mr. Moo Festival",
         short_name: "MOO.AI",
         description: "O app do participante do Mr. Moo Festival 2027.",
         lang: "pt-BR",
-        theme_color: "#2B1810",
-        background_color: "#1C0D07",
+        theme_color: "#351E19",
+        background_color: "#24130F",
         display: "standalone",
         start_url: "/",
         icons: [

@@ -12,8 +12,8 @@ export function BoasVindas({ onEntrar }: { onEntrar: () => void }) {
       <div className="scr" style={{ fontSize: 40, color: "var(--azul-luz)", lineHeight: 0.9, margin: "14px 0 -4px" }}>
         Viva o
       </div>
-      <h1 className="disp" style={{ fontSize: "clamp(24px, 7.6vw, 34px)" }}>Extraordinário</h1>
-      <div className="disp" style={{ fontSize: 15, color: "var(--caramelo)", marginTop: 10 }}>
+      <h1 className="disp" style={{ fontSize: "clamp(40px, 13vw, 54px)" }}>Extraordinário</h1>
+      <div className="disp" style={{ fontSize: 21, color: "var(--caramelo)", marginTop: 10 }}>
         22 de maio de 2027 · 13h às 19h
       </div>
 
