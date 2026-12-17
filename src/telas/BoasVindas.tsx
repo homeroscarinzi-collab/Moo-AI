@@ -1,6 +1,7 @@
 import { FESTIVAL, REGRAS, PARTICIPANTE_TESTE } from "../dados/festival";
 import { faltaParaFestival } from "../lib/tempo";
 import { useAgora } from "../lib/useAgora";
+import { Instalar } from "../componentes/Instalar";
 
 export function BoasVindas({ onEntrar }: { onEntrar: () => void }) {
   const falta = faltaParaFestival(useAgora());
@@ -26,6 +27,8 @@ export function BoasVindas({ onEntrar }: { onEntrar: () => void }) {
         O maior churrasco do mundo. Seis horas, quatro palcos ao mesmo tempo e centenas de estações.
         O MOO.AI existe para você não perder o que importa.
       </p>
+
+      <Instalar podeFechar={false} />
 
       <div className="rule" />
       <ul className="regras">

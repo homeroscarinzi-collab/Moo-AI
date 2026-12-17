@@ -3,6 +3,7 @@ import { PALCOS, PARTICIPANTE_TESTE, SHOWS } from "../dados/festival";
 import { conflitos } from "../lib/favoritos";
 import { faltaParaFestival, hora, minutoDoFestival } from "../lib/tempo";
 import { useAgora } from "../lib/useAgora";
+import { Instalar } from "../componentes/Instalar";
 
 type Props = { favs: string[]; irPara: (aba: Aba) => void };
 
@@ -23,6 +24,8 @@ export function MeuMoo({ favs, irPara }: Props) {
           ? "O festival está acontecendo. Aproveite."
           : <>Faltam <b style={{ color: "var(--caramelo-luz)" }}>{falta.dias} dias</b> para o Moo. Já dá para montar o seu dia.</>}
       </p>
+
+      <Instalar />
 
       {proximo ? (
         <div className="card card-pad" style={{ marginTop: 18, display: "flex", gap: 12, alignItems: "center" }}>

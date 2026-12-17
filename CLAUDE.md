@@ -19,6 +19,10 @@ pessoa vê na tela.
 
 ## Como o projeto é feito
 - PWA (abre por link e vira ícone no celular), não app de loja.
+- Sem WhatsApp Business por enquanto (decisão de 17/12/2026): avisos e Concierge ficam dentro
+  do app. O botão do WhatsApp oficial do festival é só um atalho de contato.
+- No iPhone, notificações só funcionam com o app na Tela de Início: o aviso de instalação
+  fica em `src/componentes/Instalar.tsx`.
 - React + TypeScript + Vite. `npm run dev` para ver, `npm run build` para gerar a pasta `dist/`.
 - Dados do festival ficam em `src/dados/festival.ts`. Trocar dados = mexer só ali.
 - Telas em `src/telas/`: BoasVindas, MeuMoo, Agenda, Comida, Festival. Visual (couro, caramelo, brasa) em `src/styles.css`.
