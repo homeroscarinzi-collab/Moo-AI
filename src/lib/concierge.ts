@@ -3,9 +3,10 @@
 // a função `responder` pode ser trocada por uma chamada a um modelo de IA, mantendo a tela.
 
 import {
-  BEBIDAS, CATEGORIAS, DIVERSAO, ESTACOES, FESTIVAL, LINKS, ONDE_FICAR, PALCOS, PARCEIROS,
+  BEBIDAS, CATEGORIAS, DIVERSAO, ESTACOES, FESTIVAL, LINKS, PALCOS, PARCEIROS,
   REGRAS, REGRAS_INGRESSO, SETORES, SHOWS, type Categoria, type PalcoId, type Show,
 } from "../dados/festival";
+import { BASE } from "../dados/perguntas";
 import { conflitos } from "./favoritos";
 import { faltaParaFestival, hora, minutoDoFestival } from "./tempo";
 
@@ -18,6 +19,9 @@ export const SUGESTOES = [
   "Posso sair e voltar?",
   "Qual a diferença do VIP?",
   "O que tem pra fazer além dos shows?",
+  "Como chegar e estacionar?",
+  "Tem hotel perto?",
+  "O que está incluso no ingresso?",
 ];
 
 /** minúsculas e sem acento */
@@ -63,6 +67,25 @@ const PALAVRAS_COMIDA: [Categoria, string[]][] = [
   ["angus", ["angus", "picanha", "tomahawk", "chorizo", "t bone", "tbone", "costela", "brisket", "carne", "corte"]],
 ];
 
+const LINK_POR_NOME = {
+  whatsapp: () => LINKS.find((l) => l.nome.startsWith("WhatsApp")),
+  ingresse: () => LINKS.find((l) => l.nome === "Comprar ingresso"),
+  instagram: () => LINKS.find((l) => l.nome === "Instagram"),
+  spotify: () => LINKS.find((l) => l.nome.includes("Spotify")),
+};
+
+/** Procura na base local a entrada com mais palavras-chave presentes (chave mais longa vale mais). */
+function buscarNaBase(t: string): Resposta | undefined {
+  let melhor: { pontos: number; i: number } | undefined;
+  BASE.forEach((e, i) => {
+    const pontos = e.chaves.filter((c) => t.includes(c.length <= 3 ? ` ${c} ` : c)).reduce((s, c) => s + c.length, 0);
+    if (pontos > 0 && (!melhor || pontos > melhor.pontos)) melhor = { pontos, i };
+  });
+  if (!melhor) return undefined;
+  const e = BASE[melhor.i];
+  return { texto: e.resposta, link: e.link ? LINK_POR_NOME[e.link]() : undefined };
+}
+
 export function responder(pergunta: string, favs: string[], agora = new Date()): Resposta {
   const t = " " + norm(pergunta) + " ";
 
@@ -72,6 +95,11 @@ export function responder(pergunta: string, favs: string[], agora = new Date()):
       texto: "Dentro do festival você não paga nada: é all inclusive, com comida, open bar premium e shows incluídos no ingresso. O app não mostra valores de ingresso nem de setores. Para ver isso, consulte a Ingresse, que é o único canal oficial de venda.",
       link: LINKS.find((l) => l.nome === "Comprar ingresso"),
     };
+  }
+
+  // 1b. Idade (antes de tudo, porque "posso levar meu filho" não pode cair em outra resposta)
+  if (tem(t, " idade", "menor", "maior de idade", "filho", "filha", "crianca", "adolescente", " 18", "anos")) {
+    return { texto: REGRAS[0].titulo + ". " + REGRAS[0].texto };
   }
 
   // 2. Show específico
@@ -107,6 +135,10 @@ export function responder(pergunta: string, favs: string[], agora = new Date()):
     const shows = SHOWS.filter((s) => s.palco === palco).sort((a, b) => a.ini - b.ini);
     return { texto: `No ${PALCOS[palco].nome}: ${lista(shows.map((s) => `${s.nome} às ${hora(s.ini)}`))}. A programação ainda é provisória, exceto os nomes confirmados.` };
   }
+
+  // 5b. Base local de perguntas e respostas (src/dados/perguntas.ts)
+  const daBase = buscarNaBase(t);
+  if (daBase) return daBase;
 
   // 6. Shows em geral / line-up
   if (!tem(t, "alem", "fazer") && tem(t, "show", "atrac", "tocar", "quem vai", "quem canta", "line up", "lineup", "artista", "cantor", "banda", "palco")) {
@@ -148,15 +180,7 @@ export function responder(pergunta: string, favs: string[], agora = new Date()):
     return { texto: `É open food, tudo incluído: cortes Black Angus como picanha, tomahawk, chorizo e T-bone, além de peixes, burger, massas, acompanhamentos e opções vegetarianas e veganas. Veja na aba Comida.` };
   }
 
-  // 8b. Hospedagem
-  if (tem(t, "hotel", "hoteis", "hosped", "pousada", "dormir", "ficar em", "onde ficar", "airbnb")) {
-    return { texto: `${ONDE_FICAR.intro} As cidades mais procuradas são São José dos Campos e Jacareí. O festival ainda não anunciou hotéis parceiros. Veja as dicas na aba Festival.` };
-  }
-
   // 9. Regras
-  if (tem(t, "idade", "menor", "filho", "filha", "crianca", "adolescente", " 18", "anos")) {
-    return { texto: REGRAS[0].titulo + ". " + REGRAS[0].texto };
-  }
   if (tem(t, "sair", "reentrada", "voltar", "entrar de novo", "entrar novamente")) {
     return { texto: "Não é permitido sair e entrar novamente. Depois que você sai, não volta mais naquele dia." };
   }
