@@ -86,13 +86,13 @@ export function Festival() {
       <div className="eyebrow" style={{ marginTop: 18 }}>Hotéis</div>
       <p className="hotel-aviso">{HOTEIS_AVISO}</p>
       {HOTEIS.map((h) => (
-        <div key={h.nome} className={h.accor ? "card card-pad hotel hotel-accor" : "card card-pad hotel"} style={{ marginTop: 10 }}>
-          {h.accor && (
+        <div key={h.nome} className={h.accor || h.preferencial ? "card card-pad hotel hotel-accor" : "card card-pad hotel"} style={{ marginTop: 10 }}>
+          {(h.accor || h.preferencial) && (
             <div className="selo-accor">
-              <span className="selo-ic" aria-hidden="true">★</span> Accor preferencial <span className="selo-ex">exemplo</span>
+              <span className="selo-ic" aria-hidden="true">★</span> {h.accor ? "Accor preferencial" : "Hotel preferencial"} <span className="selo-ex">exemplo</span>
             </div>
           )}
-          <div style={{ fontSize: 15, fontWeight: 600, marginTop: h.accor ? 8 : 0 }}>{h.nome}</div>
+          <div style={{ fontSize: 15, fontWeight: 600, marginTop: h.accor || h.preferencial ? 8 : 0 }}>{h.nome}</div>
           <div style={{ fontSize: 14, color: "var(--creme-fraco)", marginTop: 2 }}>{h.rede} · {h.cidade}</div>
           <div style={{ fontSize: 14, color: "var(--creme-sec)", marginTop: 5, lineHeight: 1.4 }}>{h.endereco}</div>
           {h.accor && (

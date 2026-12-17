@@ -149,7 +149,7 @@ export const PARCEIROS = [
 // ---------------------------------------------------------------------------
 // ONDE FICAR. O festival não divulgou hotéis parceiros (conferido em 17/12/2026).
 // Os hotéis abaixo foram conferidos nos sites oficiais das redes em 17/12/2026. Nenhum é parceiro
-// confirmado: o selo "Accor preferencial" e o cupom são exemplos até existir acordo com a Accor. Sem preços.
+// confirmado: os selos de preferencial (Accor e Golden Tulip) e o cupom são exemplos até existir acordo. Sem preços.
 // Fonte da ocupação: informa.life, 16/05/2026 (edição 2026).
 export const ONDE_FICAR = {
   intro: "Na edição de 2026, os hotéis de São José dos Campos e de Jacareí tiveram alta ocupação no fim de semana do festival. Vem de fora? Reserve cedo.",
@@ -172,10 +172,12 @@ export type Hotel = {
   site: string;
   /** Hotel da rede Accor: ganha o selo de preferencial e o espaço do cupom (ambos de exemplo). */
   accor: boolean;
+  /** Fora da Accor, mas marcado como preferencial por decisão do Homero (17/12/2026), também de exemplo. Sem cupom. */
+  preferencial?: boolean;
 };
 
 export const HOTEIS_AVISO =
-  "Exemplo de como fica: o selo Accor preferencial e o cupom ainda não valem. Não há acordo fechado com a Accor nem cupom ativo.";
+  "Exemplo de como fica: os selos de hotel preferencial e o cupom ainda não valem. Não há acordo fechado com a Accor nem com o Golden Tulip, e nenhum cupom está ativo.";
 
 export const CUPOM_ACCOR = { codigo: "CUPOM A CONFIRMAR", texto: "Desconto para quem vem ao festival, a confirmar com a Accor." };
 
@@ -192,6 +194,6 @@ export const HOTEIS: Hotel[] = [
     endereco: "Av. Cidade Jardim, 101, Jardim Satélite (em frente ao Vale Sul Shopping)", site: "https://all.accor.com/hotel/3118/index.pt.shtml" },
   { nome: "ibis Jacareí", rede: "ibis · Accor", cidade: "Jacareí", accor: true,
     endereco: "R. Tiradentes, 299, Centro", site: "https://all.accor.com/hotel/8637/index.pt.shtml" },
-  { nome: "Golden Tulip São José dos Campos", rede: "Golden Tulip", cidade: "São José dos Campos", accor: false,
+  { nome: "Golden Tulip São José dos Campos", rede: "Golden Tulip", cidade: "São José dos Campos", accor: false, preferencial: true,
     endereco: "Av. São João, 2200, dentro do Shopping Colinas", site: "https://www.louvrehotels.com/en-us/hotels/golden-tulip-sao-jose-dos-campos" },
 ];

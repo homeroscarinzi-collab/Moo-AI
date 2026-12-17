@@ -107,7 +107,7 @@ export const BASE: Entrada[] = [
 
   // ---------- HOSPEDAGEM ----------
   {
-    chaves: ["hotel", "hoteis", "hosped", "pousada", "dormir", "onde ficar", "airbnb", "jacarei", "accor", "ibis", "novotel", "mercure"],
+    chaves: ["hotel", "hoteis", "hosped", "pousada", "dormir", "onde ficar", "airbnb", "jacarei", "accor", "ibis", "novotel", "mercure", "golden", "tulip"],
     resposta: "Na edição de 2026, os hotéis de São José dos Campos e de Jacareí tiveram alta ocupação no fim de semana do festival. Vem de fora? Reserve cedo. O festival ainda não anunciou hotéis parceiros. Na aba Festival, em Onde ficar, tem a lista dos principais hotéis de São José e de Jacareí, com o site e o mapa de cada um.",
   },
 
