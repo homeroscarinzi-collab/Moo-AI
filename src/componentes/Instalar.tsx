@@ -1,3 +1,4 @@
+import { ler, gravar } from "../lib/guardar";
 import { useEffect, useState } from "react";
 
 // Mostra como colocar o MOO.AI na tela de início do celular.
@@ -33,7 +34,7 @@ function IconeCompartilhar() {
 }
 
 export function Instalar({ podeFechar = true }: { podeFechar?: boolean }) {
-  const [fechado, setFechado] = useState(() => localStorage.getItem(CHAVE_FECHADO) === "1");
+  const [fechado, setFechado] = useState(() => ler(CHAVE_FECHADO) === "1");
   const [eventoAndroid, setEventoAndroid] = useState<EventoInstalar | null>(null);
 
   useEffect(() => {
@@ -47,7 +48,7 @@ export function Instalar({ podeFechar = true }: { podeFechar?: boolean }) {
   const iphone = ehIphone();
   if (!iphone && !eventoAndroid) return null; // computador ou navegador sem instalação
 
-  const fechar = () => { localStorage.setItem(CHAVE_FECHADO, "1"); setFechado(true); };
+  const fechar = () => { gravar(CHAVE_FECHADO, "1"); setFechado(true); };
 
   return (
     <div className="card" style={{ marginTop: 18, borderColor: "rgba(72,124,148,.55)", textAlign: "left" }}>

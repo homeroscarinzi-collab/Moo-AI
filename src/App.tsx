@@ -1,3 +1,4 @@
+import { ler, gravar } from "./lib/guardar";
 import { useEffect, useRef, useState } from "react";
 import { useFavoritos } from "./lib/favoritos";
 import { BoasVindas } from "./telas/BoasVindas";
@@ -10,14 +11,14 @@ export type Aba = "inicio" | "agenda" | "comida" | "festival";
 const CHAVE_ENTROU = "mooai.entrou";
 
 export default function App() {
-  const [entrou, setEntrou] = useState(() => localStorage.getItem(CHAVE_ENTROU) === "1");
+  const [entrou, setEntrou] = useState(() => ler(CHAVE_ENTROU) === "1");
   const [aba, setAba] = useState<Aba>("inicio");
   const { favs, alternar } = useFavoritos();
   const view = useRef<HTMLDivElement>(null);
 
   useEffect(() => { view.current?.scrollTo(0, 0); }, [aba, entrou]);
 
-  const entrar = () => { localStorage.setItem(CHAVE_ENTROU, "1"); setEntrou(true); };
+  const entrar = () => { gravar(CHAVE_ENTROU, "1"); setEntrou(true); };
 
   return (
     <div className="device">

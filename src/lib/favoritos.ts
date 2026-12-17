@@ -1,3 +1,4 @@
+import { ler, gravar } from "./guardar";
 import { useEffect, useState } from "react";
 import { SHOWS, type Show } from "../dados/festival";
 
@@ -7,12 +8,12 @@ const CHAVE = "mooai.favoritos";
 export function useFavoritos() {
   const [favs, setFavs] = useState<string[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem(CHAVE) ?? "[]");
+      return JSON.parse(ler(CHAVE) ?? "[]");
     } catch {
       return [];
     }
   });
-  useEffect(() => localStorage.setItem(CHAVE, JSON.stringify(favs)), [favs]);
+  useEffect(() => { gravar(CHAVE, JSON.stringify(favs)); }, [favs]);
 
   const alternar = (id: string) =>
     setFavs((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
