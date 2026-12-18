@@ -28,7 +28,7 @@ Repository access: Only select repositories, Moo-AI. Permissions: Contents, Read
 ## Limites a saber
 
 - Depois de publicar, o GitHub Pages leva um tempo para atualizar o site (normalmente poucos minutos), e o app busca a cada 2 minutos.
-- A documentação do GitHub Pages fala em limite brando de 10 atualizações do site por hora (docs.github.com, "GitHub Pages limits"). Cada publicação do painel conta uma. Para filas mudando o tempo todo no dia do festival, o caminho mais firme é um serviço de dados próprio (por exemplo um banco com painel), que pede conta e entra no aviso de privacidade como novo operador.
+- A documentação do GitHub Pages fala em limite brando de 10 atualizações do site por hora (docs.github.com, "GitHub Pages limits"). Cada publicação do painel conta uma. Para filas mudando o tempo todo no dia do festival, ligue o serviço de dados (ver `SERVICO-DE-DADOS.md`): o painel passa a pedir e-mail e senha de operador e o app confere a cada minuto.
 - Duas pessoas publicando ao mesmo tempo: a segunda recebe aviso para recarregar, nada se perde em silêncio.
 
 ## Testar sem publicar

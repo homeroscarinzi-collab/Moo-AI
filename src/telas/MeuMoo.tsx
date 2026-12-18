@@ -7,7 +7,7 @@ import { conflitos } from "../lib/favoritos";
 import { faltaParaFestival, hora, minutoDoFestival } from "../lib/tempo";
 import { useAgora } from "../lib/useAgora";
 import { Instalar } from "../componentes/Instalar";
-import { agendaDeExemplo } from "../lib/dadosVivos";
+import { agendaDeExemplo, servicoLigado } from "../lib/dadosVivos";
 
 type Props = { favs: string[]; irPara: IrPara; nome: string; trocarNome: (nome: string) => void };
 
@@ -114,7 +114,9 @@ export function MeuMoo({ favs, irPara, nome, trocarNome }: Props) {
       <div className="rule" />
       <div className="eyebrow" id="privacidade">Privacidade</div>
       <p style={{ fontSize: 14, lineHeight: 1.5, color: "var(--creme-sec)", margin: "8px 0 0" }}>
-        Nesta versão de teste, o MOO.AI guarda só neste aparelho o seu nome, os seus favoritos, o setor que você informar e a conversa com o Concierge. Nada disso é enviado ao festival nem a outra empresa. Evite escrever documentos, telefone ou dados de saúde na conversa. Para mostrar horários, filas e avisos atualizados, o app baixa do próprio site do app um arquivo com esses dados do festival; esse download não leva nenhuma informação sua.
+        Nesta versão de teste, o MOO.AI guarda só neste aparelho o seu nome, os seus favoritos, o setor que você informar e a conversa com o Concierge. Nada disso é enviado ao festival nem a outra empresa. Evite escrever documentos, telefone ou dados de saúde na conversa. {servicoLigado()
+          ? "Para mostrar horários, filas e avisos atualizados, o app consulta o serviço de dados do festival (Supabase). Essa consulta não leva nenhuma informação sua; como em qualquer acesso à internet, o serviço recebe o endereço de rede do aparelho."
+          : "Para mostrar horários, filas e avisos atualizados, o app baixa do próprio site do app um arquivo com esses dados do festival; esse download não leva nenhuma informação sua."}
       </p>
       {/* A CONFIRMAR antes de publicar: quem é o controlador dos dados e quem é o encarregado (LGPD). */}
       <p style={{ fontSize: 14, lineHeight: 1.5, color: "var(--creme-fraco)", margin: "6px 0 0" }}>

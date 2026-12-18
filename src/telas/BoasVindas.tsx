@@ -4,6 +4,7 @@ import { useAgora } from "../lib/useAgora";
 import { Instalar } from "../componentes/Instalar";
 import { useState } from "react";
 import { limparNome } from "../lib/participante";
+import { servicoLigado } from "../lib/dadosVivos";
 
 type Props = { onEntrar: (nome: string) => void; nomeAtual?: string };
 
@@ -70,7 +71,7 @@ export function BoasVindas({ onEntrar, nomeAtual = "" }: Props) {
           Só quero ver: entrar como {PARTICIPANTE_TESTE.nome} (teste)
         </button>
         <p style={{ fontSize: 14, color: "var(--creme-fraco)", margin: 0, lineHeight: 1.45 }}>
-          Versão de teste. O acesso pelo ingresso comprado entra quando a integração com a Ingresse estiver definida. Privacidade: nesta versão, seu nome, seus favoritos, seu setor e a conversa com o Concierge ficam só neste aparelho, não são enviados a ninguém e continuam lá quando o app for atualizado. O app só baixa do site dele os horários, filas e avisos do festival. Você pode apagar tudo no fim da tela Meu MOO.
+          Versão de teste. O acesso pelo ingresso comprado entra quando a integração com a Ingresse estiver definida. Privacidade: nesta versão, seu nome, seus favoritos, seu setor e a conversa com o Concierge ficam só neste aparelho, não são enviados a ninguém e continuam lá quando o app for atualizado. {servicoLigado() ? "O app só consulta o serviço de dados do festival (Supabase) para buscar horários, filas e avisos, sem enviar nada seu." : "O app só baixa do site dele os horários, filas e avisos do festival."} Você pode apagar tudo no fim da tela Meu MOO.
         </p>
       </div>
     </div>

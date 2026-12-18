@@ -9,9 +9,11 @@ import VIVOS_DO_APP from "../dados/vivos.json";
 import { ESTACOES, LINKS, PALCOS, SHOWS } from "../dados/festival";
 import { valido, type Aviso, type DadosVivos } from "../dados/vivosTipos";
 import { ler, gravar } from "./guardar";
+import { SERVICO_LIGADO, lerData, lerLinha } from "./servicoDados";
 
 const CHAVE_CACHE = "mooai.dados-festival";
-const INTERVALO_MS = 2 * 60_000;
+// Com o serviço de dados ligado, o app confere a cada minuto (só a data, resposta pequena).
+const INTERVALO_MS = (SERVICO_LIGADO ? 1 : 2) * 60_000;
 export const ENDERECO_DADOS = `${import.meta.env.BASE_URL}dados/festival.json`;
 
 let atual: DadosVivos = VIVOS_DO_APP as DadosVivos;
@@ -43,11 +45,27 @@ export function receber(d: unknown, guardar = true): boolean {
   return true;
 }
 
+async function buscarNoSite() {
+  // O número no fim evita receber uma cópia antiga guardada pelo caminho.
+  const r = await fetch(`${ENDERECO_DADOS}?v=${Math.floor(Date.now() / 60_000)}`, { cache: "no-store" });
+  if (r.ok) receber(await r.json());
+}
+
+async function buscarNoServico() {
+  const data = await lerData();
+  if (!data || Date.parse(data) <= (atual.atualizadoEm ? Date.parse(atual.atualizadoEm) : 0)) return;
+  const linha = await lerLinha();
+  if (linha?.dados) receber(linha.dados);
+}
+
 export async function buscarAgora(): Promise<void> {
   try {
-    // O número no fim evita receber uma cópia antiga guardada pelo caminho.
-    const r = await fetch(`${ENDERECO_DADOS}?v=${Math.floor(Date.now() / 60_000)}`, { cache: "no-store" });
-    if (r.ok) receber(await r.json());
+    if (!SERVICO_LIGADO) return await buscarNoSite();
+    try {
+      await buscarNoServico();
+    } catch {
+      await buscarNoSite(); // serviço fora do ar: usa a cópia do site, se houver
+    }
   } catch { /* sem sinal: fica com o que tem */ }
 }
 
@@ -68,6 +86,7 @@ export const agendaDeExemplo = () => atual.exemplo.agenda;
 export const comidaDeExemplo = () => atual.exemplo.comida;
 export const atualizadoEm = () => atual.atualizadoEm;
 export const todosOsAvisos = (): Aviso[] => atual.avisos;
+export const servicoLigado = () => SERVICO_LIGADO;
 export const algumaFilaInformada = () => ESTACOES.some((e) => e.fila);
 
 /** Frase que acompanha horários enquanto a grade é de exemplo (vazia quando é a oficial). */
