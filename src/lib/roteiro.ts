@@ -10,12 +10,12 @@ import { LUGARES, RESTAURANTE_MR_MOO, linkMapa, type Lugar } from "../dados/conh
 import { BEBIDAS, DIVERSAO, ESTACOES, HOTEIS, PALCOS, SHOWS, type PalcoId, type Show } from "../dados/festival";
 import { conflitos } from "./favoritos";
 import { hora } from "./tempo";
+import { agendaDeExemplo, avisoHorario } from "./dadosVivos";
 import { lista, norm, tem } from "./texto";
 
 type Resposta = { texto: string; link?: { nome: string; url: string } };
 
 const FIM_FESTIVAL = 19 * 60;
-const AVISO_HORARIO = "Os horários ainda são exemplos, até o festival divulgar a programação oficial.";
 const naNo = (palco: PalcoId) => (PALCOS[palco].nome.startsWith("Tenda") ? "na" : "no");
 const ondeToca = (s: Show) => `${naNo(s.palco)} ${PALCOS[s.palco].nome}`;
 const confirmado = (s: Show) => (s.confirmado ? ", confirmado pelo festival" : "");
@@ -46,8 +46,9 @@ export function foraDoEvento(t: string): Resposta | undefined {
   return undefined;
 }
 
-/** "Onde fica X?" quando X não aparece em nenhum dado do festival nem do app. */
-const PALAVRAS_DO_APP = new Set(
+/** "Onde fica X?" quando X não aparece em nenhum dado do festival nem do app.
+ *  Montado na hora, porque shows e estações podem mudar pelo painel. */
+const palavrasDoApp = () => new Set(
   [
     ...SHOWS.map((s) => s.nome), ...Object.values(PALCOS).map((p) => p.nome), ...ESTACOES.flatMap((e) => [e.nome, e.prato]),
     ...BEBIDAS, ...DIVERSAO.map((d) => d.nome), ...LUGARES.map((l) => l.nome), ...HOTEIS.map((h) => h.nome),
@@ -61,7 +62,8 @@ const PALAVRAS_DO_APP = new Set(
 const IGNORAR = new Set(["onde", "fica", "ficam", "esta", "estao", "como", "acho", "encontro", "localiza", "tem", "que", "qual", "para", "pra", "uma", "dos", "das", "ele", "ela"]);
 export function ondeForaDoApp(t: string): boolean {
   const palavras = t.trim().split(/\s+/).filter((p) => p.length >= 3 && !IGNORAR.has(p));
-  return palavras.length > 0 && !palavras.some((p) => PALAVRAS_DO_APP.has(p.slice(0, 5)));
+  const conhecidas = palavrasDoApp();
+  return palavras.length > 0 && !palavras.some((p) => conhecidas.has(p.slice(0, 5)));
 }
 
 // ---------- Horários dos lugares da aba Conhecer ----------
@@ -112,7 +114,7 @@ function depoisDoShow(s: Show): Resposta {
   const dica = sugestao ? `Minha sugestão é ${sugestao.nome}, porque é um dos shows confirmados pelo festival. `
     : jaTocando ? `${jaTocando.nome} já ${jaTocando.nome.includes("&") ? "estão" : "está"} tocando ${ondeToca(jaTocando)} até as ${hora(jaTocando.fim)}, um dos shows confirmados pelo festival. ` : "";
   return {
-    texto: `${s.nome} termina às ${hora(s.fim)} ${ondeToca(s)}. ${titulo}\n${proximos.map((x) => `• ${x.nome}, ${quando(x)} ${ondeToca(x)}${confirmado(x)}`).join("\n")}\n\n${dica}Entre um show e outro, comida, bar, balão, roda-gigante e tirolesa estão liberados, tudo incluído. ${AVISO_HORARIO}`,
+    texto: `${s.nome} termina às ${hora(s.fim)} ${ondeToca(s)}. ${titulo}\n${proximos.map((x) => `• ${x.nome}, ${quando(x)} ${ondeToca(x)}${confirmado(x)}`).join("\n")}\n\n${dica}Entre um show e outro, comida, bar, balão, roda-gigante e tirolesa estão liberados, tudo incluído.${agendaDeExemplo() ? " " + avisoHorario() : ""}`,
   };
 }
 
@@ -137,7 +139,7 @@ function recomendar(favs: string[]): Resposta {
     const cruz = conflitos(favs);
     texto += `\n\nNo seu dia você marcou ${lista(meus.map((s) => `${s.nome} às ${hora(s.ini)}`))}.${cruz.length ? ` Atenção: ${cruz[0][0].nome} e ${cruz[0][1].nome} tocam ao mesmo tempo.` : " Nenhum deles se cruza."}`;
   } else texto += "\n\nNa aba Agenda, toque no coração dos shows que quer ver e eu aviso se dois se cruzarem.";
-  return { texto: `${texto} ${AVISO_HORARIO} Os nomes não confirmados também são exemplos.` };
+  return { texto: `${texto}${agendaDeExemplo() ? " " + avisoHorario() + " Os nomes não confirmados também são exemplos." : ""}` };
 }
 
 function entreShows(favs: string[]): Resposta {
@@ -154,7 +156,7 @@ function entreShows(favs: string[]): Resposta {
   const detalhe = pausas.length ? ` ${deQuem}, ${lista(pausas)}.` : base.length >= 2 ? ` ${deQuem}, os shows emendam um no outro, sem intervalo.` : "";
   const aviso = cruz.length ? ` Atenção: ${cruz[0][0].nome} e ${cruz[0][1].nome} tocam ao mesmo tempo.` : "";
   return {
-    texto: `Sim. Comida e bebida ficam liberadas o tempo todo, das 13h às 19h, então dá para comer entre os shows.${detalhe}${aviso} ${AVISO_HORARIO}`,
+    texto: `Sim. Comida e bebida ficam liberadas o tempo todo, das 13h às 19h, então dá para comer entre os shows.${detalhe}${aviso}${agendaDeExemplo() ? " " + avisoHorario() : ""}`,
   };
 }
 
@@ -164,7 +166,7 @@ function primeiroOuUltimo(ultimo: boolean): Resposta {
   const itens = shows.map((s) => `${s.nome} ${ondeToca(s)}${confirmado(s)}`);
   const inicio = ultimo ? `O festival termina às ${hora(alvo)}` : `O festival começa às ${hora(alvo)}`;
   const qtd = shows.length === 1 ? "com" : `com ${shows.length === 2 ? "dois" : shows.length === 3 ? "três" : shows.length} shows ao mesmo tempo:`;
-  return { texto: `${inicio} ${qtd} ${lista(itens)}. ${AVISO_HORARIO} Os nomes não confirmados também são exemplos.` };
+  return { texto: `${inicio} ${qtd} ${lista(itens)}.${agendaDeExemplo() ? " " + avisoHorario() + " Os nomes não confirmados também são exemplos." : ""}` };
 }
 
 function antesDoFestival(): Resposta {
