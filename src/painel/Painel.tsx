@@ -11,6 +11,10 @@ import {
 } from "../dados/vivosTipos";
 import { DESTINOS } from "./config";
 import { conferirChave, explicar, gravarArquivo, lerArquivo } from "./github";
+import {
+  SERVICO_LIGADO, entrar as entrarNoServico, explicarServico, gravar as gravarNoServico, lerLinha, renovar, souOperador,
+  ErroServico, type Sessao as SessaoServico,
+} from "../lib/servicoDados";
 
 const ENSAIO_PERMITIDO = import.meta.env.DEV || import.meta.env.VITE_PAINEL_ENSAIO === "1" || ["localhost", "127.0.0.1"].includes(location.hostname);
 const CORES = ["#C0863A", "#C2501C", "#7A9A52", "#487C94", "#8C5A2B", "#B8472A", "#6E8F4E"];
@@ -35,7 +39,10 @@ const ABAS: [Aba, string][] = [
   ["avisos", "Avisos"], ["filas", "Filas"], ["agenda", "Agenda"], ["comida", "Comida"], ["contato", "Palcos e contato"], ["publicar", "Publicar"],
 ];
 
-type Sessao = { modo: "github"; chave: string; shaSite: string | null; shaCodigo: string | null } | { modo: "ensaio" };
+type Sessao =
+  | { modo: "github"; chave: string; shaSite: string | null; shaCodigo: string | null }
+  | { modo: "servico"; login: SessaoServico; lidoEm: string | null }
+  | { modo: "ensaio" };
 
 export function Painel() {
   const [sessao, setSessao] = useState<Sessao | null>(null);
@@ -60,6 +67,62 @@ export function Painel() {
 // ---------------------------------------------------------------- entrada
 
 function Entrada({ aoEntrar }: { aoEntrar: (s: Sessao, d: DadosVivos) => void }) {
+  return (
+    <div className="painel">
+      <div className="eyebrow">MOO.AI · organização</div>
+      <h1 className="disp" style={{ marginTop: 6 }}>Painel de operação</h1>
+      <p className="p-txt">
+        Aqui a organização muda avisos, filas, horários dos shows, estações de comida e contatos. O app dos participantes
+        recebe a mudança {SERVICO_LIGADO ? "em até um minuto" : "em poucos minutos"}, sem precisar de versão nova.
+      </p>
+      {SERVICO_LIGADO ? <EntradaServico aoEntrar={aoEntrar} /> : <EntradaGithub aoEntrar={aoEntrar} />}
+      {ENSAIO_PERMITIDO && (
+        <button className="btn sec" style={{ marginTop: 16 }} onClick={() => aoEntrar({ modo: "ensaio" }, copiar(VIVOS_DO_APP) as DadosVivos)}>
+          Modo ensaio (não publica nada)
+        </button>
+      )}
+    </div>
+  );
+}
+
+function EntradaServico({ aoEntrar }: { aoEntrar: (s: Sessao, d: DadosVivos) => void }) {
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+  const [erro, setErro] = useState("");
+  const [carregando, setCarregando] = useState(false);
+
+  const entrar = async () => {
+    setErro(""); setCarregando(true);
+    try {
+      const login = await entrarNoServico(email.trim().toLowerCase(), senha);
+      if (!(await souOperador(login))) { setErro("Este login existe, mas não está na lista de operadores do painel. Peça para incluir seu e-mail."); return; }
+      const linha = await lerLinha(login.token);
+      const d = linha?.dados ?? copiar(VIVOS_DO_APP);
+      const p = problemas(d);
+      if (p.length) { setErro(`Os dados publicados têm problemas e não foram abertos: ${p.slice(0, 3).join(" ")}`); return; }
+      setSenha("");
+      aoEntrar({ modo: "servico", login, lidoEm: linha?.atualizado_em ?? null }, d as DadosVivos);
+    } catch (e) {
+      setErro(explicarServico(e));
+    } finally {
+      setCarregando(false);
+    }
+  };
+
+  return (
+    <form className="card card-pad" style={{ marginTop: 16 }} onSubmit={(e) => { e.preventDefault(); if (email.trim() && senha) void entrar(); }}>
+      <label className="p-rot" htmlFor="email">E-mail do operador</label>
+      <input id="email" className="p-campo" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <label className="p-rot" htmlFor="senha">Senha</label>
+      <input id="senha" className="p-campo" type="password" autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
+      <button className="btn" type="submit" disabled={!email.trim() || !senha || carregando} style={{ marginTop: 12 }}>{carregando ? "Entrando..." : "Entrar"}</button>
+      {erro && <p className="aviso" style={{ marginTop: 12 }}>{erro}</p>}
+      <p className="p-ajuda">Só entra quem a organização cadastrou como operador. O login vale só nesta aba e some ao fechar ou recarregar a página.</p>
+    </form>
+  );
+}
+
+function EntradaGithub({ aoEntrar }: { aoEntrar: (s: Sessao, d: DadosVivos) => void }) {
   const [chave, setChave] = useState("");
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
@@ -83,13 +146,7 @@ function Entrada({ aoEntrar }: { aoEntrar: (s: Sessao, d: DadosVivos) => void })
   };
 
   return (
-    <div className="painel">
-      <div className="eyebrow">MOO.AI · organização</div>
-      <h1 className="disp" style={{ marginTop: 6 }}>Painel de operação</h1>
-      <p className="p-txt">
-        Aqui a organização muda avisos, filas, horários dos shows, estações de comida e contatos. O app dos participantes
-        recebe a mudança em poucos minutos, sem precisar de versão nova.
-      </p>
+    <>
       <form className="card card-pad" style={{ marginTop: 16 }} onSubmit={(e) => { e.preventDefault(); if (chave.trim()) void entrar(); }}>
         <label className="p-rot" htmlFor="chave">Chave de acesso do GitHub</label>
         <input id="chave" className="p-campo" type="password" autoComplete="off" spellCheck={false} value={chave} onChange={(e) => setChave(e.target.value)} placeholder="github_pat_..." />
@@ -109,12 +166,7 @@ function Entrada({ aoEntrar }: { aoEntrar: (s: Sessao, d: DadosVivos) => void })
           <li>Gere a chave, copie e cole aqui. Guarde num gerenciador de senhas: o GitHub não mostra de novo.</li>
         </ol>
       </details>
-      {ENSAIO_PERMITIDO && (
-        <button className="btn sec" style={{ marginTop: 16 }} onClick={() => aoEntrar({ modo: "ensaio" }, copiar(VIVOS_DO_APP) as DadosVivos)}>
-          Modo ensaio (não publica nada)
-        </button>
-      )}
-    </div>
+    </>
   );
 }
 
@@ -384,6 +436,26 @@ function Publicar({ sessao, original, dados, mudancas, aoPublicar }: { sessao: S
     const novo: DadosVivos = { ...dados, atualizadoEm: new Date().toISOString() };
     const texto = JSON.stringify(novo, null, 2) + "\n";
     if (sessao.modo === "ensaio") { setEnsaio(texto); setEstado("feito"); aoPublicar(novo, sessao); return; }
+    if (sessao.modo === "servico") {
+      let login = sessao.login;
+      try {
+        let ok: boolean;
+        try {
+          ok = await gravarNoServico(login, novo, sessao.lidoEm);
+        } catch (e) {
+          if (!(e instanceof ErroServico) || e.status !== 401) throw e;
+          login = await renovar(login); // login vencido: renova uma vez e tenta de novo
+          ok = await gravarNoServico(login, novo, sessao.lidoEm);
+        }
+        if (!ok) {
+          setErro("Outra pessoa publicou depois que você abriu o painel. Saia, entre de novo para ver a versão nova e refaça suas mudanças.");
+          setEstado(""); return;
+        }
+        aoPublicar(novo, { modo: "servico", login, lidoEm: novo.atualizadoEm });
+        setEstado("feito");
+      } catch (e) { setErro(explicarServico(e)); setEstado(""); }
+      return;
+    }
     const msg = `Painel: ${mudancas.partes.join(", ") || "dados do festival"}`;
     const [site, codigo] = DESTINOS;
     try {
@@ -426,7 +498,9 @@ function Publicar({ sessao, original, dados, mudancas, aoPublicar }: { sessao: S
         <p className="p-ok">
           {sessao.modo === "ensaio"
             ? "Ensaio concluído. Nada foi publicado. Abaixo está o arquivo que seria enviado."
-            : "Publicado. O site leva cerca de um minuto para atualizar, e o app de cada pessoa busca a novidade ao abrir e a cada 2 minutos com o app aberto."}
+            : sessao.modo === "servico"
+              ? "Publicado. O app de cada pessoa recebe a novidade ao abrir e em até um minuto com o app aberto."
+              : "Publicado. O site leva alguns minutos para atualizar, e o app de cada pessoa busca a novidade ao abrir e a cada 2 minutos com o app aberto."}
         </p>
       )}
       {ensaio && <pre className="p-json">{ensaio}</pre>}
