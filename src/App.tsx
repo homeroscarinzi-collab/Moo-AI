@@ -8,6 +8,8 @@ import { Comida } from "./telas/Comida";
 import { Festival } from "./telas/Festival";
 import { Conhecer } from "./telas/Conhecer";
 import { Concierge } from "./componentes/Concierge";
+import { Avisos } from "./componentes/Avisos";
+import { useDadosVivos } from "./lib/dadosVivos";
 import { lerNome, gravarNome, limparNome } from "./lib/participante";
 import { destinoAtual, empilhar, trocar, type Aba, type Destino } from "./lib/navegacao";
 
@@ -32,6 +34,8 @@ export default function App() {
   const [destino, setDestino] = useState<Destino>(() => destinoAtual());
   const aba = destino.aba;
   const { favs, alternar } = useFavoritos();
+  // Grade, estações, filas e avisos podem mudar pelo painel: este número muda e as telas se redesenham.
+  const dados = useDadosVivos();
   const view = useRef<HTMLDivElement>(null);
   // O botão do Concierge some enquanto a pessoa rola a tela, para não tapar o conteúdo.
   const [rolando, setRolando] = useState(false);
@@ -83,9 +87,10 @@ export default function App() {
       </div>
 
       <main className="view" ref={view} onScroll={aoRolar}>
+        {entrou && <Avisos key={dados} />}
         {!entrou && <BoasVindas onEntrar={entrar} nomeAtual={nome} />}
         {entrou && aba === "inicio" && <MeuMoo favs={favs} irPara={irPara} nome={nome} trocarNome={trocarNome} />}
-        {entrou && aba === "agenda" && <Agenda key={destino.secao ?? "todos"} favs={favs} alternar={alternar} filtroInicial={destino.secao} />}
+        {entrou && aba === "agenda" && <Agenda key={`${destino.secao ?? "todos"}-${dados}`} favs={favs} alternar={alternar} filtroInicial={destino.secao} />}
         {entrou && aba === "comida" && <Comida />}
         {entrou && aba === "festival" && <Festival />}
         {entrou && aba === "conhecer" && <Conhecer />}

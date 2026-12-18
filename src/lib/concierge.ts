@@ -5,7 +5,7 @@
 import { RESTAURANTE_MR_MOO } from "../dados/conhecer";
 import {
   BEBIDAS, CATEGORIAS, DIVERSAO, ESTACOES, FESTIVAL, LINKS, PALCOS, PARCEIROS,
-  REGRAS, REGRAS_INGRESSO, SETORES, SHOWS, type Categoria, type PalcoId, type Show,
+  REGRAS, REGRAS_INGRESSO, SETORES, SHOWS, type Categoria, type LinkOficial, type PalcoId, type Show,
 } from "../dados/festival";
 import { BASE } from "../dados/perguntas";
 import { conflitos } from "./favoritos";
@@ -13,6 +13,8 @@ import { faltaParaFestival, hora, minutoDoFestival } from "./tempo";
 import { gravar, ler } from "./guardar";
 import { foraDoEvento, ondeForaDoApp, roteiro, SO_O_FESTIVAL } from "./roteiro";
 import { lista, norm, tem } from "./texto";
+import { agendaDeExemplo, avisoHorario, comidaDeExemplo, todosOsAvisos } from "./dadosVivos";
+import { avisosAtivos, NOME_FILA } from "../dados/vivosTipos";
 
 export type Resposta = { texto: string; link?: { nome: string; url: string } };
 
@@ -30,7 +32,6 @@ export const SUGESTOES = [
   "O que está incluso no ingresso?",
 ];
 
-const AVISO_HORARIO = "Os horários ainda são exemplos, até o festival divulgar a programação oficial.";
 const naNo = (palco: PalcoId, maiuscula = false) => (PALCOS[palco].nome.startsWith("Tenda") ? (maiuscula ? "Na" : "na") : maiuscula ? "No" : "no");
 
 function descreverShow(s: Show) {
@@ -66,11 +67,12 @@ const PALAVRAS_COMIDA: [Categoria, string[]][] = [
   ["angus", ["angus", "picanha", "tomahawk", "chorizo", "t bone", "tbone", "costela", "brisket", "carne", "corte"]],
 ];
 
+const link = (id: LinkOficial["id"]) => LINKS.find((l) => l.id === id);
 const LINK_POR_NOME = {
-  whatsapp: () => LINKS.find((l) => l.nome.startsWith("WhatsApp")),
-  ingresse: () => LINKS.find((l) => l.nome === "Comprar ingresso"),
-  instagram: () => LINKS.find((l) => l.nome === "Instagram"),
-  spotify: () => LINKS.find((l) => l.nome.includes("Spotify")),
+  whatsapp: () => link("whatsapp"),
+  ingresse: () => link("ingresse"),
+  instagram: () => link("instagram"),
+  spotify: () => link("spotify"),
 };
 
 // ---------- Setores e benefícios (cartão oficial de setores, 12/11) ----------
@@ -130,14 +132,14 @@ function sobreBeneficio(t: string): Resposta | undefined {
   if (setor >= min) return { texto: `Sim. Seu ingresso ${NOME_SETOR[setor]} inclui ${nome}.${onde}` };
   return {
     texto: `Seu ingresso ${NOME_SETOR[setor]} não inclui ${nome}, que ${verboSer(nome)} ${deSetor(min)}.${tipo === "est" ? " O festival ainda não divulgou o estacionamento para o MOO Extraordinário." : onde} Para trocar de setor, consulte o canal de vendas. Eu não confirmo disponibilidade nem preço.`,
-    link: LINKS.find((l) => l.nome === "Comprar ingresso"),
+    link: link("ingresse"),
   };
 }
 
 /** Respostas que vêm antes de tudo: privacidade, saudação curta, emergência, setor e o que o festival não divulgou. */
 function regrasPrimeiro(t: string, favs: string[]): Resposta | undefined {
-  const whats = LINKS.find((l) => l.nome.startsWith("WhatsApp"));
-  const ingresse = LINKS.find((l) => l.nome === "Comprar ingresso");
+  const whats = link("whatsapp");
+  const ingresse = link("ingresse");
   if (tem(t, "privacidade", "meus dados", "lgpd", "apagar dados", "apagar meus", "apagar a conversa", "apagar conversa"))
     return { texto: "Nesta versão de teste, seu nome, seus favoritos, seu setor e esta conversa ficam só no seu aparelho e não são enviados a ninguém. Para apagar tudo, use o botão Apagar meus dados deste aparelho, no fim da tela Meu MOO." };
   if (tem(t, " oi ", " ola ", "bom dia", "boa tarde", "boa noite", " e ai ") && t.trim().split(/\s+/).length <= 3)
@@ -150,8 +152,20 @@ function regrasPrimeiro(t: string, favs: string[]): Resposta | undefined {
     return { texto: "Para objetos perdidos, procure a equipe do festival ou fale com o WhatsApp oficial. O ponto de achados e perdidos entra no app com a planta oficial.", link: whats };
   if (tem(t, "sobremesa", "doce", "sorvete", "brigadeiro", "chocolate", "acai"))
     return { texto: "A lista de estações do app ainda não tem sobremesas, e a lista oficial do festival ainda não saiu." };
-  if (tem(t, "fila"))
-    return { texto: "O app ainda não mostra filas. As filas ao vivo entram no app para o dia do festival." };
+  if (tem(t, "aviso", "avisos", "novidade", "mudou algo", "alguma mudanca", "comunicado")) {
+    const av = avisosAtivos(todosOsAvisos());
+    return { texto: av.length ? `Avisos do festival agora:\n${av.map((a) => `• ${a.texto}`).join("\n")}` : "Não há aviso do festival agora. Quando a organização publicar um, ele aparece no topo do app." };
+  }
+  if (tem(t, "fila")) {
+    const comFila = ESTACOES.filter((e) => e.fila);
+    if (!comFila.length) return { texto: "O app ainda não mostra filas. As filas ao vivo aparecem na aba Comida quando a organização começar a informar, no dia do festival." };
+    const menores = comFila.filter((e) => e.fila === "sem");
+    const citada = comFila.filter((e) => tem(t, ...norm(`${e.nome} ${e.prato}`).split(/\s+/).filter((p) => p.length >= 5)));
+    const alvo = citada.length ? citada : menores;
+    return { texto: alvo.length
+      ? `Pelo último informe da organização: ${lista(alvo.map((e) => `${e.prato} (${e.nome}): ${NOME_FILA[e.fila!].toLowerCase()}`))}. Veja todas as filas na aba Comida.`
+      : "Pelo último informe da organização, todas as estações informadas têm fila. Veja na aba Comida qual está mais tranquila." };
+  }
   const beneficio = sobreBeneficio(t);
   if (beneficio) return beneficio;
   const setor = setorDito(t);
@@ -201,7 +215,7 @@ export function responder(pergunta: string, favs: string[], agora = new Date()):
   if (tem(t, "preco", "quanto custa", "quanto e", "valor", "pagar", "pago", "cobrad", "gratis", "de graca")) {
     return {
       texto: "Dentro do festival você não paga nada: é all inclusive, com comida, open bar premium e shows incluídos no ingresso. O app não mostra valores de ingresso nem de setores. Para ver isso, consulte a Ingresse, que é o único canal oficial de venda.",
-      link: LINKS.find((l) => l.nome === "Comprar ingresso"),
+      link: link("ingresse"),
     };
   }
 
@@ -221,7 +235,7 @@ export function responder(pergunta: string, favs: string[], agora = new Date()):
     const cruzam = shows.length > 1
       ? (conflitos(shows.map((s) => s.id)).length ? " Esses shows se cruzam no horário." : " Esses shows não se cruzam.")
       : "";
-    return { texto: `${confirmados}${shows.map(descreverShow).join(" ")}${cruzam} ${AVISO_HORARIO}${naoConf ? " Os nomes não confirmados também são exemplos." : ""}` };
+    return { texto: `${confirmados}${shows.map(descreverShow).join(" ")}${cruzam}${agendaDeExemplo() ? " " + avisoHorario() + (naoConf ? " Os nomes não confirmados também são exemplos." : "") : ""}` };
   }
 
   // 3. Meus favoritos e conflitos
@@ -285,14 +299,14 @@ export function responder(pergunta: string, favs: string[], agora = new Date()):
   const prato = PRATOS.find((p) => t.includes(p));
   if (prato) {
     const est = ESTACOES.filter((e) => norm(e.prato).includes(prato));
-    if (est.length) return { texto: `Sim: ${lista(est.map((e) => `${e.prato} na estação ${e.nome}`))}. Tudo incluído no ingresso. O nome da estação ainda é um exemplo até o festival divulgar a lista oficial.` };
+    if (est.length) return { texto: `Sim: ${lista(est.map((e) => `${e.prato} na estação ${e.nome}`))}. Tudo incluído no ingresso.${comidaDeExemplo() ? " O nome da estação ainda é um exemplo até o festival divulgar a lista oficial." : ""}` };
   }
   for (const [cat, palavras] of PALAVRAS_COMIDA) {
     if (tem(t, ...palavras)) {
       const est = ESTACOES.filter((e) => e.cat.includes(cat));
       const rotulo = CATEGORIAS.find(([c]) => c === cat)![1];
       const nome = cat === "angus" ? rotulo : rotulo.toLowerCase();
-      return { texto: `Sim, tem ${nome}: ${lista(est.map((e) => `${e.prato} (${e.nome})`))}. Os nomes das estações ainda são exemplos até o festival divulgar a lista oficial. Veja na aba Comida.` };
+      return { texto: `Sim, tem ${nome}: ${lista(est.map((e) => `${e.prato} (${e.nome})`))}.${comidaDeExemplo() ? " Os nomes das estações ainda são exemplos até o festival divulgar a lista oficial." : ""} Veja na aba Comida.` };
     }
   }
   if (tem(t, "comida", "comer", "fome", "churrasco", "cardapio", "prato", "food")) {
@@ -308,10 +322,10 @@ export function responder(pergunta: string, favs: string[], agora = new Date()):
   }
   if (tem(t, "meia")) return { texto: REGRAS_INGRESSO[0].titulo + ". " + REGRAS_INGRESSO[0].texto };
   if (tem(t, "transfer", "convidado", "amigo", "nome no ingresso", "outra pessoa")) {
-    return { texto: REGRAS_INGRESSO[2].texto + " A transferência é feita na própria Ingresse.", link: LINKS.find((l) => l.nome === "Comprar ingresso") };
+    return { texto: REGRAS_INGRESSO[2].texto + " A transferência é feita na própria Ingresse.", link: link("ingresse") };
   }
   if (tem(t, "ingresso", "comprar", "ingresse", "bilhete")) {
-    return { texto: REGRAS_INGRESSO[1].texto, link: LINKS.find((l) => l.nome === "Comprar ingresso") };
+    return { texto: REGRAS_INGRESSO[1].texto, link: link("ingresse") };
   }
 
   // 10. Setores
@@ -337,10 +351,10 @@ export function responder(pergunta: string, favs: string[], agora = new Date()):
 
   // 14. Contato e redes
   if (tem(t, "whats", "contato", "falar com", "atendimento", "telefone", "duvida")) {
-    return { texto: "Para falar com a organização, use o WhatsApp oficial do festival.", link: LINKS.find((l) => l.nome.startsWith("WhatsApp")) };
+    return { texto: "Para falar com a organização, use o WhatsApp oficial do festival.", link: link("whatsapp") };
   }
-  if (tem(t, "instagram", "insta", "rede social")) return { texto: "O Instagram oficial é @mrmoofestival.", link: LINKS.find((l) => l.nome === "Instagram") };
-  if (tem(t, "spotify", "playlist", "musica")) return { texto: "Tem a playlist oficial no Spotify para entrar no clima.", link: LINKS.find((l) => l.nome.includes("Spotify")) };
+  if (tem(t, "instagram", "insta", "rede social")) return { texto: "O Instagram oficial é @mrmoofestival.", link: link("instagram") };
+  if (tem(t, "spotify", "playlist", "musica")) return { texto: "Tem a playlist oficial no Spotify para entrar no clima.", link: link("spotify") };
 
   // 15. Reconhecimento e parceiros
   if (tem(t, "guinness", "recorde", "maior churrasco")) return { texto: PARCEIROS[0].texto };
@@ -351,5 +365,5 @@ export function responder(pergunta: string, favs: string[], agora = new Date()):
     return { texto: "Oi! Eu sou o MOO Concierge. Pergunte sobre shows, comida, bebida, regras ou setores do festival." };
   }
 
-  return { texto: `Não encontrei isso nas informações do festival. ${SO_O_FESTIVAL} Se for uma dúvida sobre o festival, o WhatsApp oficial responde.`, link: LINKS.find((l) => l.nome.startsWith("WhatsApp")) };
+  return { texto: `Não encontrei isso nas informações do festival. ${SO_O_FESTIVAL} Se for uma dúvida sobre o festival, o WhatsApp oficial responde.`, link: link("whatsapp") };
 }

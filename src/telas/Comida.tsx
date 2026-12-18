@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { BEBIDAS, CATEGORIAS, ESTACOES, type Categoria } from "../dados/festival";
+import { BEBIDAS, CATEGORIAS, ESTACOES, type Categoria, type Fila } from "../dados/festival";
+import { NOME_FILA } from "../dados/vivosTipos";
+import { algumaFilaInformada, comidaDeExemplo } from "../lib/dadosVivos";
+
+const CLASSE_FILA: Record<Exclude<Fila, null>, string> = { sem: "t-ok", media: "t-med", longa: "t-longa", fechada: "t-fechada" };
 
 export function Comida() {
   const [filtro, setFiltro] = useState<Categoria | "todos">("todos");
@@ -28,12 +32,14 @@ export function Comida() {
               <div style={{ fontSize: 15, fontWeight: 600 }}>{e.prato}</div>
               <div style={{ fontSize: 14, color: "var(--creme-sec)", marginTop: 2 }}>{e.nome}</div>
               <div style={{ fontSize: 14, color: "var(--creme-fraco)", marginTop: 2 }}>{e.chef}</div>
+              {e.fila && <span className={`tag ${CLASSE_FILA[e.fila]}`} style={{ marginTop: 6 }}>{NOME_FILA[e.fila]}</span>}
             </div>
           </div>
         ))}
       </div>
       <p style={{ fontSize: 14, color: "var(--creme-fraco)", margin: "10px 0 0", lineHeight: 1.45 }}>
-        Nomes das estações e dos chefs são exemplos até o Mr. Moo divulgar a lista oficial. Filas ao vivo entram no app para o dia do festival.
+        {comidaDeExemplo() && "Nomes das estações e dos chefs são exemplos até o Mr. Moo divulgar a lista oficial. "}
+        {algumaFilaInformada() ? "As filas mostram o último informe da organização e podem ter mudado nos últimos minutos." : "Filas ao vivo entram no app para o dia do festival."}
       </p>
 
       <div className="rule" />
