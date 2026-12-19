@@ -15,6 +15,11 @@ function jaInstalado() {
   );
 }
 
+/** Dentro de outra página (ex.: a POC aberta no Claude): instalar não faz sentido. */
+function dentroDeOutraPagina() {
+  try { return window.self !== window.top; } catch { return true; }
+}
+
 function ehIphone() {
   const ua = navigator.userAgent;
   return /iPhone|iPad|iPod/.test(ua) || (ua.includes("Mac") && "ontouchend" in document);
@@ -33,22 +38,42 @@ function IconeCompartilhar() {
   );
 }
 
+// Na tela de boas-vindas (podeFechar=false) o aviso aparece aberto.
+// Depois que a pessoa entrou com o nome (Meu MOO), ele vira uma linha discreta que se abre ao tocar,
+// some com "Já instalei" ou "×", e nunca aparece quando o app já está aberto pelo ícone.
 export function Instalar({ podeFechar = true }: { podeFechar?: boolean }) {
   const [fechado, setFechado] = useState(() => ler(CHAVE_FECHADO) === "1");
+  const [aberto, setAberto] = useState(!podeFechar);
   const [eventoAndroid, setEventoAndroid] = useState<EventoInstalar | null>(null);
 
   useEffect(() => {
     const pegar = (e: Event) => { e.preventDefault(); setEventoAndroid(e as EventoInstalar); };
+    const instalou = () => { gravar(CHAVE_FECHADO, "1"); setFechado(true); setEventoAndroid(null); };
     window.addEventListener("beforeinstallprompt", pegar);
-    return () => window.removeEventListener("beforeinstallprompt", pegar);
+    window.addEventListener("appinstalled", instalou);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", pegar);
+      window.removeEventListener("appinstalled", instalou);
+    };
   }, []);
 
-  if (jaInstalado() || (podeFechar && fechado)) return null;
+  if (jaInstalado() || (podeFechar && (fechado || dentroDeOutraPagina()))) return null;
 
   const iphone = ehIphone();
   if (!iphone && !eventoAndroid) return null; // computador ou navegador sem instalação
 
   const fechar = () => { gravar(CHAVE_FECHADO, "1"); setFechado(true); };
+
+  if (!aberto) {
+    return (
+      <div className="card card-pad" style={{ marginTop: 18, borderColor: "rgba(72,124,148,.55)", display: "flex", alignItems: "center", gap: 10, padding: "10px 12px" }}>
+        <button onClick={() => setAberto(true)} style={{ flex: 1, textAlign: "left", fontSize: 14, color: "var(--creme-sec)", lineHeight: 1.4 }}>
+          <span style={{ color: "var(--azul-luz)", fontWeight: 600 }}>Ainda não instalou?</span> Veja como colocar o MOO.AI no celular ›
+        </button>
+        <button onClick={fechar} aria-label="Não mostrar mais" style={{ color: "var(--creme-fraco)", fontSize: 18, lineHeight: 1, width: 32, height: 32 }}>×</button>
+      </div>
+    );
+  }
 
   return (
     <div className="card" style={{ marginTop: 18, borderColor: "rgba(72,124,148,.55)", textAlign: "left" }}>
@@ -76,6 +101,14 @@ export function Instalar({ podeFechar = true }: { podeFechar?: boolean }) {
             <p style={{ fontSize: 14, color: "var(--creme-fraco)", margin: "8px 0 0" }}>
               Depois, abra o MOO.AI pelo ícone novo na tela do celular.
             </p>
+            {!podeFechar && (
+              <p style={{ fontSize: 14, color: "var(--creme-fraco)", margin: "6px 0 0" }}>
+                Dica: instale primeiro e digite seu nome já no app instalado. O iPhone não leva para o ícone o que foi feito no Safari.
+              </p>
+            )}
+            {podeFechar && (
+              <button className="btn sec" style={{ marginTop: 12, fontSize: 17 }} onClick={fechar}>Já instalei</button>
+            )}
           </>
         ) : (
           <>
