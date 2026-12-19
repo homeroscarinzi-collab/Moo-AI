@@ -20,6 +20,23 @@ function ehIphone() {
   return /iPhone|iPad|iPod/.test(ua) || (ua.includes("Mac") && "ontouchend" in document);
 }
 
+/** Navegador de dentro de outro app (Instagram, Facebook, TikTok etc.): ali não dá para instalar,
+ *  e o que a pessoa guarda fica preso a esse app. Pela identificação que o próprio app informa. */
+export function navegadorInterno() {
+  return /Instagram|FBAN|FBAV|FB_IAB|Line\/|MicroMessenger|TikTok|musical_ly|BytedanceWebview|Snapchat|; wv\)/.test(navigator.userAgent);
+}
+
+/** Aviso para abrir o link no navegador do celular. Aparece só dentro de outro app. */
+export function AvisoNavegadorInterno() {
+  if (!navegadorInterno()) return null;
+  return (
+    <div className="aviso" style={{ marginTop: 16, textAlign: "left" }}>
+      <b>Abra o MOO.AI no navegador do celular.</b> Dentro deste app não dá para instalar o MOO.AI, e o que você marcar fica preso aqui.
+      Toque no menu (⋯ ou ⋮) e escolha abrir no navegador: Safari no iPhone ou Chrome no Android.
+    </div>
+  );
+}
+
 function ehSafari() {
   const ua = navigator.userAgent;
   return !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
@@ -44,6 +61,7 @@ export function Instalar({ podeFechar = true }: { podeFechar?: boolean }) {
   }, []);
 
   if (jaInstalado() || (podeFechar && fechado)) return null;
+  if (navegadorInterno()) return <AvisoNavegadorInterno />;
 
   const iphone = ehIphone();
   if (!iphone && !eventoAndroid) return null; // computador ou navegador sem instalação

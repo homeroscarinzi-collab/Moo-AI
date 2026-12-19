@@ -55,7 +55,7 @@ export function MeuMoo({ favs, irPara, nome, trocarNome }: Props) {
 
       {semanaDoFestival && <AntesDoDia favs={favs} irPara={irPara} />}
 
-      <Instalar />
+      {!falta.comecou && <Instalar />}
 
       {!terminou && <MudancasFavoritos favs={favs} />}
 
@@ -91,7 +91,8 @@ export function MeuMoo({ favs, irPara, nome, trocarNome }: Props) {
         </div>
       )}
 
-      {!terminou && <MeuSetor />}
+      {/* Antes do festival, o setor vem logo aqui. No dia, ele desce para depois dos shows. */}
+      {!falta.comecou && <MeuSetor />}
       {!falta.comecou && !semanaDoFestival && <AntesDoDia favs={favs} irPara={irPara} />}
 
       {meus.length > 0 && (
@@ -110,6 +111,8 @@ export function MeuMoo({ favs, irPara, nome, trocarNome }: Props) {
           ))}
         </>
       )}
+
+      {falta.comecou && !terminou && <MeuSetor />}
 
       <div className="rule" />
       <div className="eyebrow">Atalhos</div>

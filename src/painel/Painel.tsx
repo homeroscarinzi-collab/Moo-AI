@@ -469,15 +469,23 @@ function Publicar({ sessao, original, dados, mudancas, aoPublicar }: { sessao: S
   const [estado, setEstado] = useState<"" | "publicando" | "feito">("");
   const [erro, setErro] = useState("");
   const [ensaio, setEnsaio] = useState("");
+  const [resumoEnsaio, setResumoEnsaio] = useState<string[]>([]);
   const erros = problemas(dados);
   const shows = new Set(dados.shows.map((s) => s.id));
   const favoritosPerdidos = original.shows.filter((s) => !shows.has(s.id)).length;
 
   const publicar = async () => {
     setErro(""); setEstado("publicando");
-    const novo: DadosVivos = { ...dados, atualizadoEm: new Date().toISOString() };
+    const agora = new Date().toISOString();
+    // A hora do informe de cada fila é a hora da publicação, que é quando o público passa a ver.
+    const estacoes = dados.estacoes.map((e) => {
+      const o = original.estacoes.find((x) => x.id === e.id);
+      const mexeu = !o || (o.fila ?? null) !== (e.fila ?? null) || (o.filaEm ?? null) !== (e.filaEm ?? null);
+      return mexeu ? { ...e, filaEm: e.fila ? agora : null } : e;
+    });
+    const novo: DadosVivos = { ...dados, estacoes, atualizadoEm: agora };
     const texto = JSON.stringify(novo, null, 2) + "\n";
-    if (sessao.modo === "ensaio") { setEnsaio(texto); setEstado("feito"); aoPublicar(novo, sessao); return; }
+    if (sessao.modo === "ensaio") { setEnsaio(texto); setResumoEnsaio(mudancas.partes); setEstado("feito"); aoPublicar(novo, sessao); return; }
     if (sessao.modo === "servico") {
       let login = sessao.login;
       try {
@@ -527,7 +535,7 @@ function Publicar({ sessao, original, dados, mudancas, aoPublicar }: { sessao: S
       )}
       {favoritosPerdidos > 0 && (
         <p className="aviso" style={{ marginTop: 12 }}>
-          {favoritosPerdidos} show{favoritosPerdidos > 1 ? "s" : ""} sai{favoritosPerdidos > 1 ? "em" : ""} da grade. Quem tinha favoritado deixa de ver na lista. Para trocar só o horário ou o nome, edite o show em vez de apagar.
+          {favoritosPerdidos} show{favoritosPerdidos > 1 ? "s" : ""} sai{favoritosPerdidos > 1 ? "em" : ""} da grade. Quem tinha favoritado recebe o aviso de que o show saiu da programação. Para trocar só o horário ou o nome, edite o show em vez de apagar.
         </p>
       )}
       {mudancas.total > 0 && (
@@ -539,13 +547,21 @@ function Publicar({ sessao, original, dados, mudancas, aoPublicar }: { sessao: S
       {estado === "feito" && !erro && (
         <p className="p-ok">
           {sessao.modo === "ensaio"
-            ? "Ensaio concluído. Nada foi publicado. Abaixo está o arquivo que seria enviado."
+            ? "Ensaio concluído. Nada foi publicado. Se fosse de verdade, o público veria estas mudanças:"
             : sessao.modo === "servico"
               ? "Publicado. O app de cada pessoa recebe a novidade ao abrir e em até um minuto com o app aberto."
               : "Publicado. O site leva alguns minutos para atualizar, e o app de cada pessoa busca a novidade ao abrir e a cada 2 minutos com o app aberto."}
         </p>
       )}
-      {ensaio && <pre className="p-json">{ensaio}</pre>}
+      {ensaio && (
+        <>
+          {resumoEnsaio.length > 0 && <ul className="p-lista">{resumoEnsaio.map((p) => <li key={p}>{p}</li>)}</ul>}
+          <details style={{ marginTop: 10 }}>
+            <summary className="p-ajuda">Ver o arquivo técnico (para quem cuida do app)</summary>
+            <pre className="p-json">{ensaio}</pre>
+          </details>
+        </>
+      )}
     </Secao>
   );
 }

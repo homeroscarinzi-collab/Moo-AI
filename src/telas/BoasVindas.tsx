@@ -4,6 +4,7 @@ import { useAgora } from "../lib/useAgora";
 import { useState } from "react";
 import { limparNome } from "../lib/participante";
 import { servicoLigado } from "../lib/dadosVivos";
+import { AvisoNavegadorInterno } from "../componentes/Instalar";
 
 type Props = { onEntrar: (nome: string) => void; nomeAtual?: string };
 
@@ -49,6 +50,8 @@ export function BoasVindas({ onEntrar, nomeAtual = "" }: Props) {
           <li key={t}><b>{t}.</b> {x}</li>
         ))}
       </ul>
+
+      <AvisoNavegadorInterno />
 
       <div style={{ marginTop: 20, display: "flex", flexDirection: "column", gap: 10 }}>
         <form
