@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { responder, SUGESTOES, type Resposta } from "../lib/concierge";
+import { responder, SUGESTOES, SUGESTOES_DA_TELA, type Resposta } from "../lib/concierge";
+import { agendaDeExemplo, comidaDeExemplo } from "../lib/dadosVivos";
 import { gravar, ler } from "../lib/guardar";
 import { empilhar, estadoAtual, trocar, voltar } from "../lib/navegacao";
 
@@ -12,18 +13,27 @@ const BOAS_VINDAS: Msg = {
   texto: "Oi, eu sou o MOO Concierge. Pergunte o que quiser sobre o festival: shows, comida, bebida, regras, ingressos ou setores.",
 };
 
-function Balao({ m }: { m: Msg }) {
+function Balao({ m, parecidas, perguntar }: { m: Msg; parecidas?: string[]; perguntar?: (p: string) => void }) {
   return (
     <div className={`msg ${m.de}`} style={{ marginTop: 8 }}>
       {m.texto}
       {m.link && (
         <a href={m.link.url} target="_blank" rel="noopener noreferrer" className="concierge-link">{m.link.nome} ↗</a>
       )}
+      {m.naoSei && parecidas && perguntar && (
+        <div style={{ marginTop: 10 }}>
+          <div style={{ fontSize: 14, color: "var(--creme-fraco)" }}>Talvez ajude:</div>
+          <div className="chips" style={{ marginTop: 6 }}>
+            {parecidas.map((p) => <button key={p} className="chip" onClick={() => perguntar(p)}>{p}</button>)}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
-export function Concierge({ favs, escondido = false }: { favs: string[]; escondido?: boolean }) {
+/** aba: a tela aberta quando a pessoa chamou o Concierge; as sugestões dela vêm primeiro. */
+export function Concierge({ favs, escondido = false, aba = "inicio" }: { favs: string[]; escondido?: boolean; aba?: string }) {
   const [aberto, setAberto] = useState(false);
 
   // O Concierge entra no histórico: o botão Voltar do celular fecha a conversa e fica no app.
@@ -63,6 +73,10 @@ export function Concierge({ favs, escondido = false }: { favs: string[]; escondi
 
   useEffect(() => { conversa.current?.scrollTo({ top: 0 }); }, [msgs, aberto]);
 
+  // Sugestões da tela aberta primeiro, depois as gerais, sem repetir.
+  const daTela = SUGESTOES_DA_TELA[aba] ?? [];
+  const sugestoes = [...daTela, ...SUGESTOES.filter((s) => !daTela.includes(s))];
+
   const perguntar = (p: string) => {
     const q = p.trim();
     if (!q) return;
@@ -83,10 +97,12 @@ export function Concierge({ favs, escondido = false }: { favs: string[]; escondi
     <div className="concierge-painel" role="dialog" aria-label="MOO Concierge">
       <div className="concierge-topo">
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-          <div className="concierge-avatar">AI</div>
+          <div className="concierge-avatar" aria-hidden="true">MOO</div>
           <div>
             <div className="disp" style={{ fontSize: 21 }}>MOO Concierge</div>
-            <div style={{ fontSize: 14, color: "var(--creme-fraco)" }}>Responde com as informações oficiais do festival</div>
+            <div style={{ fontSize: 14, color: "var(--creme-fraco)" }}>
+              Responde com o que o festival já divulgou.{agendaDeExemplo() || comidaDeExemplo() ? " Horários e estações ainda são exemplo." : ""}
+            </div>
           </div>
         </div>
         <button onClick={fechar} aria-label="Fechar" className="concierge-fechar">×</button>
@@ -103,11 +119,11 @@ export function Concierge({ favs, escondido = false }: { favs: string[]; escondi
             {anteriores.map((m, i) => <Balao key={i} m={m} />)}
           </div>
         )}
-        {visiveis.map((m, i) => <Balao key={`v${ultimaPergunta}-${i}`} m={m} />)}
+        {visiveis.map((m, i) => <Balao key={`v${ultimaPergunta}-${i}`} m={m} parecidas={daTela.slice(0, 2)} perguntar={perguntar} />)}
 
         <div className="eyebrow" style={{ marginTop: 18 }}>{ultimaPergunta > 0 ? "Outras perguntas" : "Sugestões"}</div>
         <div className="chips" style={{ marginTop: 8 }}>
-          {SUGESTOES.filter((s) => s !== msgs[ultimaPergunta]?.texto).map((s) => (
+          {sugestoes.filter((s) => s !== msgs[ultimaPergunta]?.texto).map((s) => (
             <button key={s} className="chip" onClick={() => perguntar(s)}>{s}</button>
           ))}
         </div>

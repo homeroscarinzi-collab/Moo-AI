@@ -69,7 +69,8 @@ export const CATEGORIAS: [Categoria, string][] = [
 
 /** Como está a fila da estação agora. null = a organização ainda não informou. */
 export type Fila = "sem" | "media" | "longa" | "fechada" | null;
-export type Estacao = { id: string; nome: string; prato: string; chef: string; cat: Categoria[]; cor: string; fila?: Fila };
+/** filaEm: quando a organização informou a fila pela última vez (ISO), para o app mostrar a hora do informe. */
+export type Estacao = { id: string; nome: string; prato: string; chef: string; cat: Categoria[]; cor: string; fila?: Fila; filaEm?: string | null };
 
 export const ESTACOES: Estacao[] = (VIVOS.estacoes as Estacao[]).map((x) => ({ ...x }));
 

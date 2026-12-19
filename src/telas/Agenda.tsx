@@ -4,6 +4,7 @@ import { conflitos } from "../lib/favoritos";
 import { hora, minutoDoFestival } from "../lib/tempo";
 import { useAgora } from "../lib/useAgora";
 import { agendaDeExemplo, atualizadoEm } from "../lib/dadosVivos";
+import { MudancasFavoritos } from "../componentes/MudancasFavoritos";
 
 type Props = { favs: string[]; alternar: (id: string) => void; filtroInicial?: string };
 type Filtro = PalcoId | "todos" | "meus";
@@ -40,6 +41,7 @@ export function Agenda({ favs, alternar, filtroInicial }: Props) {
           Só {SHOWS.filter((s) => s.confirmado).map((s) => s.nome).join(" e ")} estão confirmados pelo festival. Os outros nomes e todos os horários são exemplos até a programação oficial sair.
         </p>
       )}
+      <MudancasFavoritos favs={favs} />
       {quando && <p className="atualizado">Atualizada pela organização em {quando}.</p>}
 
       <div className="chips" style={{ marginTop: 14 }}>
@@ -68,7 +70,7 @@ export function Agenda({ favs, alternar, filtroInicial }: Props) {
               <div className="hora">{hora(s.ini)}</div>
               <div className="meio">
                 <div className="nome">
-                  {s.nome} {exemplo && (s.confirmado ? <span className="tag t-ok" style={{ verticalAlign: 2 }}>confirmado</span> : <span className="tag t-med" style={{ verticalAlign: 2 }}>exemplo</span>)} {agora && <span className="tag t-agora" style={{ verticalAlign: 2 }}>agora</span>}
+                  {s.nome} {exemplo && (s.confirmado ? <span className="tag t-ok" style={{ verticalAlign: 2 }}>artista confirmado · horário a confirmar</span> : <span className="tag t-med" style={{ verticalAlign: 2 }}>exemplo</span>)} {agora && <span className="tag t-agora" style={{ verticalAlign: 2 }}>agora</span>}
                 </div>
                 <div className="palco">
                   <span style={{ display: "inline-block", width: 7, height: 7, borderRadius: "50%", background: PALCOS[s.palco].cor, marginRight: 5, verticalAlign: 1 }} />

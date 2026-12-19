@@ -3,6 +3,13 @@ import { BEBIDAS, CATEGORIAS, ESTACOES, type Categoria, type Fila } from "../dad
 import { NOME_FILA } from "../dados/vivosTipos";
 import { algumaFilaInformada, comidaDeExemplo } from "../lib/dadosVivos";
 
+/** "2027-05-22T18:02:00Z" -> "15h02", no horário de Brasília. */
+function horaDoInforme(iso: string) {
+  const p = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(iso));
+  const v = (t: string) => p.find((x) => x.type === t)?.value ?? "";
+  return `${Number(v("hour"))}h${v("minute")}`;
+}
+
 const CLASSE_FILA: Record<Exclude<Fila, null>, string> = { sem: "t-ok", media: "t-med", longa: "t-longa", fechada: "t-fechada" };
 
 export function Comida() {
@@ -32,7 +39,12 @@ export function Comida() {
               <div style={{ fontSize: 15, fontWeight: 600 }}>{e.prato}</div>
               <div style={{ fontSize: 14, color: "var(--creme-sec)", marginTop: 2 }}>{e.nome}</div>
               <div style={{ fontSize: 14, color: "var(--creme-fraco)", marginTop: 2 }}>{e.chef}</div>
-              {e.fila && <span className={`tag ${CLASSE_FILA[e.fila]}`} style={{ marginTop: 6 }}>{NOME_FILA[e.fila]}</span>}
+              {e.fila && (
+                <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                  <span className={`tag ${CLASSE_FILA[e.fila]}`}>{NOME_FILA[e.fila]}</span>
+                  {e.filaEm && <span style={{ fontSize: 14, color: "var(--creme-fraco)" }}>informada às {horaDoInforme(e.filaEm)}</span>}
+                </div>
+              )}
             </div>
           </div>
         ))}

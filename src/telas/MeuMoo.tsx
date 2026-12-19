@@ -7,6 +7,9 @@ import { conflitos } from "../lib/favoritos";
 import { faltaParaFestival, hora, minutoDoFestival } from "../lib/tempo";
 import { useAgora } from "../lib/useAgora";
 import { Instalar } from "../componentes/Instalar";
+import { MeuSetor } from "../componentes/MeuSetor";
+import { AntesDoDia } from "../componentes/AntesDoDia";
+import { MudancasFavoritos } from "../componentes/MudancasFavoritos";
 import { agendaDeExemplo, servicoLigado } from "../lib/dadosVivos";
 
 type Props = { favs: string[]; irPara: IrPara; nome: string; trocarNome: (nome: string) => void };
@@ -22,6 +25,8 @@ export function MeuMoo({ favs, irPara, nome, trocarNome }: Props) {
   const terminou = agora > FESTIVAL.fim;
   const tocandoAgora = minuto === null ? undefined : meus.find((s) => s.ini <= minuto && s.fim > minuto);
   const proximo = terminou ? undefined : minuto === null ? meus[0] : tocandoAgora ?? meus.find((s) => s.ini > minuto);
+  // Na última semana antes do festival, os passos de "Antes do dia 22" sobem para o topo.
+  const semanaDoFestival = !falta.comecou && falta.dias < 7;
 
   return (
     <div style={{ padding: "20px 0 0" }}>
@@ -48,7 +53,11 @@ export function MeuMoo({ favs, irPara, nome, trocarNome }: Props) {
           : <>Faltam <b style={{ color: "var(--caramelo-luz)" }}>{falta.dias} dias</b> para o Moo. Já dá para montar o seu dia.</>}
       </p>
 
+      {semanaDoFestival && <AntesDoDia favs={favs} irPara={irPara} />}
+
       <Instalar />
+
+      {!terminou && <MudancasFavoritos favs={favs} />}
 
       {proximo ? (
         <div className="card card-pad" style={{ marginTop: 18, display: "flex", gap: 12, alignItems: "center" }}>
@@ -76,11 +85,14 @@ export function MeuMoo({ favs, irPara, nome, trocarNome }: Props) {
         </div>
       )}
 
-      {conf.length > 0 && (
+      {conf.length > 0 && !terminou && (
         <div className="aviso" style={{ marginTop: 11 }}>
           <b>{conf.length > 1 ? `${conf.length} conflitos de horário.` : "Conflito de horário."}</b> {conf[0][0].nome} e {conf[0][1].nome} tocam ao mesmo tempo{conf.length > 1 ? ", entre outros" : ""}. Abra a Agenda para decidir.
         </div>
       )}
+
+      {!terminou && <MeuSetor />}
+      {!falta.comecou && !semanaDoFestival && <AntesDoDia favs={favs} irPara={irPara} />}
 
       {meus.length > 0 && (
         <>
@@ -118,9 +130,10 @@ export function MeuMoo({ favs, irPara, nome, trocarNome }: Props) {
           ? "Para mostrar horários, filas e avisos atualizados, o app consulta o serviço de dados do festival (Supabase). Essa consulta não leva nenhuma informação sua; como em qualquer acesso à internet, o serviço recebe o endereço de rede do aparelho."
           : "Para mostrar horários, filas e avisos atualizados, o app baixa do próprio site do app um arquivo com esses dados do festival; esse download não leva nenhuma informação sua."}
       </p>
-      {/* A CONFIRMAR antes de publicar: quem é o controlador dos dados e quem é o encarregado (LGPD). */}
+      {/* A CONFIRMAR antes de publicar: razão social e CNPJ do controlador e nome e contato do encarregado (LGPD).
+          Enquanto isso, o texto diz que está "ainda em definição", sem colchetes à vista do público. */}
       <p style={{ fontSize: 14, lineHeight: 1.5, color: "var(--creme-fraco)", margin: "6px 0 0" }}>
-        Controlador dos dados: [RAZÃO SOCIAL E CNPJ A CONFIRMAR]. Encarregado (DPO): [NOME E CONTATO A CONFIRMAR].
+        Controlador dos dados e encarregado (DPO): ainda em definição.
       </p>
       <button className="btn sec" style={{ marginTop: 12, width: "100%" }} onClick={apagarDados}>Apagar meus dados deste aparelho</button>
     </div>

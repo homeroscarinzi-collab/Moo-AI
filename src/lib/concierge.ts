@@ -16,7 +16,17 @@ import { lista, norm, tem } from "./texto";
 import { agendaDeExemplo, avisoHorario, comidaDeExemplo, todosOsAvisos } from "./dadosVivos";
 import { avisosAtivos, NOME_FILA } from "../dados/vivosTipos";
 
-export type Resposta = { texto: string; link?: { nome: string; url: string } };
+/** naoSei: o Concierge não achou a resposta; a tela oferece perguntas parecidas que ele sabe responder. */
+export type Resposta = { texto: string; link?: { nome: string; url: string }; naoSei?: true };
+
+/** Perguntas que fazem sentido em cada tela: aparecem primeiro quando o Concierge é aberto ali. */
+export const SUGESTOES_DA_TELA: Record<string, string[]> = {
+  inicio: ["O que fazer depois do show?", "Qual show você recomenda?", "O que está incluso no ingresso?"],
+  agenda: ["Que horas é o Leonardo?", "Qual show você recomenda?", "O que fazer depois do show?"],
+  comida: ["Tem opção vegana?", "O que tem no open bar?", "Tem fila?"],
+  festival: ["Qual a diferença do VIP?", "Posso sair e voltar?", "Tem hotel perto?"],
+  conhecer: ["Como chegar e estacionar?", "Tem hotel perto?", "O que fazer depois do show?"],
+};
 
 export const SUGESTOES = [
   "Que horas é o Leonardo?",
@@ -76,8 +86,8 @@ const LINK_POR_NOME = {
 };
 
 // ---------- Setores e benefícios (cartão oficial de setores, 12/11) ----------
-const CHAVE_SETOR = "mooai.setor";
-const NOME_SETOR: Record<number, string> = { 1: "MOO Extraordinário", 2: "MOO VIP", 3: "Mesas MOO" };
+export const CHAVE_SETOR = "mooai.setor";
+export const NOME_SETOR: Record<number, string> = { 1: "MOO Extraordinário", 2: "MOO VIP", 3: "Mesas MOO" };
 // [palavras, benefício, setor mínimo (2 = VIP, 3 = Mesas), tipo]
 const BENEFICIOS: [string[], string, number, "est" | "ban" | "ent" | ""][] = [
   [["estacionamento", "estacionar", "estaciono", "parar o carro"], "o estacionamento VIP", 2, "est"],
@@ -365,5 +375,5 @@ export function responder(pergunta: string, favs: string[], agora = new Date()):
     return { texto: "Oi! Eu sou o MOO Concierge. Pergunte sobre shows, comida, bebida, regras ou setores do festival." };
   }
 
-  return { texto: `Não encontrei isso nas informações do festival. ${SO_O_FESTIVAL} Se for uma dúvida sobre o festival, o WhatsApp oficial responde.`, link: link("whatsapp") };
+  return { texto: `Não encontrei isso nas informações do festival. ${SO_O_FESTIVAL} Se for uma dúvida sobre o festival, o WhatsApp oficial responde.`, link: link("whatsapp"), naoSei: true };
 }
