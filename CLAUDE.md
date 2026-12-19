@@ -9,7 +9,7 @@ pessoa vê na tela.
 - All inclusive: **nunca mostrar preço** em nenhuma tela.
 - Proibida a entrada de menores de 18 anos.
 - Não é permitido sair e entrar novamente.
-- Participante de teste: **Bruno Moo**. Nunca usar nomes de pessoas reais como dado de teste.
+- Participante de teste: **Bruno Moo**. Nunca usar nomes de pessoas reais como dado de teste. A entrada de teste só aparece com `npm run dev` ou com `?teste` no fim do endereço.
 - Line-up: só Jorge & Mateus e Leonardo são confirmados (site oficial). Os horários deles,
   as demais atrações e os nomes dos palcos são fictícios/provisórios. Não inventar nomes de
   artistas reais.

@@ -105,6 +105,7 @@ export function problemas(d: unknown): string[] {
       if (!Array.isArray(e.cat) || e.cat.length === 0 || e.cat.some((c) => !CATEGORIA_IDS.includes(c as Categoria))) p.push(`${n}: escolha ao menos uma categoria.`);
       if (!cor(e.cor)) p.push(`${n}: cor inválida.`);
       if (e.fila != null && !FILAS.includes(e.fila as Exclude<Fila, null>)) p.push(`${n}: fila inválida.`);
+      if (e.filaEm != null && !dataIso(e.filaEm)) p.push(`${n}: hora do informe da fila inválida.`);
     });
   }
 

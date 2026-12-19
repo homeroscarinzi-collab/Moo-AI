@@ -1,7 +1,8 @@
 // Painel de operação do MOO.AI: a organização muda avisos, filas, grade de shows, estações,
 // palcos e links de contato e publica no app sem gerar versão nova.
 // Só entra quem tem a chave de acesso do GitHub ao repositório Moo-AI (com permissão de gravar).
-// No computador de quem desenvolve (endereço localhost) existe também o modo ensaio, que não publica nada.
+// O modo ensaio fica disponível para todos, inclusive no painel publicado: ele não grava em lugar nenhum
+// e serve para a equipe treinar antes do festival (roteiro de treino na tela e em TREINO-PAINEL.md).
 
 import { useMemo, useState, type ReactNode } from "react";
 import VIVOS_DO_APP from "../dados/vivos.json";
@@ -16,7 +17,6 @@ import {
   ErroServico, type Sessao as SessaoServico,
 } from "../lib/servicoDados";
 
-const ENSAIO_PERMITIDO = import.meta.env.DEV || import.meta.env.VITE_PAINEL_ENSAIO === "1" || ["localhost", "127.0.0.1"].includes(location.hostname);
 const CORES = ["#C0863A", "#C2501C", "#7A9A52", "#487C94", "#8C5A2B", "#B8472A", "#6E8F4E"];
 const novoId = (prefixo: string) => `${prefixo}${Date.now().toString(36)}${Math.floor(Math.random() * 36).toString(36)}`;
 const copiar = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -76,11 +76,10 @@ function Entrada({ aoEntrar }: { aoEntrar: (s: Sessao, d: DadosVivos) => void })
         recebe a mudança {SERVICO_LIGADO ? "em até um minuto" : "em poucos minutos"}, sem precisar de versão nova.
       </p>
       {SERVICO_LIGADO ? <EntradaServico aoEntrar={aoEntrar} /> : <EntradaGithub aoEntrar={aoEntrar} />}
-      {ENSAIO_PERMITIDO && (
-        <button className="btn sec" style={{ marginTop: 16 }} onClick={() => aoEntrar({ modo: "ensaio" }, copiar(VIVOS_DO_APP) as DadosVivos)}>
-          Modo ensaio (não publica nada)
-        </button>
-      )}
+      <button className="btn sec" style={{ marginTop: 16 }} onClick={() => aoEntrar({ modo: "ensaio" }, copiar(VIVOS_DO_APP) as DadosVivos)}>
+        Treinar no modo ensaio (não publica nada)
+      </button>
+      <p className="p-ajuda">O modo ensaio não pede login e não muda o app de ninguém. Use para aprender antes do festival.</p>
     </div>
   );
 }
@@ -192,6 +191,7 @@ function Editor({ sessao, original, dados, mudar, aoPublicar, sair }: EditorProp
         <button className="link-teste" onClick={sair}>Sair</button>
       </div>
       <p className="p-ajuda" style={{ marginTop: 4 }}>Última publicação: {quando(original.atualizadoEm)}</p>
+      {sessao.modo === "ensaio" && <RoteiroDeTreino irPara={setAba} />}
       <nav className="chips" style={{ marginTop: 10 }} aria-label="Partes do painel">
         {ABAS.map(([id, nome]) => (
           <button key={id} className="chip" aria-pressed={aba === id} onClick={() => setAba(id)}>
@@ -218,6 +218,47 @@ function Editor({ sessao, original, dados, mudar, aoPublicar, sair }: EditorProp
 }
 
 type Mudar = { dados: DadosVivos; mudar: EditorProps["mudar"] };
+
+// ---------------------------------------------------------------- treino (só no modo ensaio)
+
+/** Três exercícios, cada um com um exemplo feito junto e um caso novo para fazer sozinho. */
+const EXERCICIOS: { aba: Aba; titulo: string; exemplo: string; sozinho: string }[] = [
+  {
+    aba: "avisos",
+    titulo: "Avisar o público",
+    exemplo: "Crie um aviso Importante: \"O show do Palco Sertanejo vai atrasar 20 minutos.\" e programe para sair do ar em 40 minutos.",
+    sozinho: "Agora, sem olhar o exemplo: um aviso Urgente de chuva forte pedindo para as pessoas irem às áreas cobertas.",
+  },
+  {
+    aba: "filas",
+    titulo: "Atualizar as filas",
+    exemplo: "Marque Fila longa na primeira estação e depois Sem fila.",
+    sozinho: "Agora: a carne acabou numa estação. Marque como Fechada agora.",
+  },
+  {
+    aba: "agenda",
+    titulo: "Mudar um horário (só organizador)",
+    exemplo: "Atrase um show em 20 minutos editando o início e o fim. Não apague o show: quem favoritou deixaria de ver.",
+    sozinho: "Agora: troque um show de palco e veja o aviso que o painel dá se ele cruzar com outro.",
+  },
+];
+
+function RoteiroDeTreino({ irPara }: { irPara: (a: Aba) => void }) {
+  return (
+    <details className="card card-pad p-item" style={{ marginTop: 12 }} open>
+      <summary style={{ fontWeight: 600 }}>Roteiro de treino</summary>
+      <p className="p-ajuda">Faça cada exercício e termine em Publicar: a tela mostra o que mudou e o que precisa ser corrigido. Nada sai daqui.</p>
+      <ol style={{ margin: "8px 0 0", paddingLeft: 20, fontSize: 14, lineHeight: 1.55 }}>
+        {EXERCICIOS.map((e) => (
+          <li key={e.titulo} style={{ marginTop: 8 }}>
+            <b>{e.titulo}.</b> {e.exemplo} {e.sozinho}{" "}
+            <button className="link-teste" onClick={() => irPara(e.aba)}>Abrir</button>
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+}
 
 function Secao({ titulo, children, ajuda }: { titulo: string; children: ReactNode; ajuda?: string }) {
   return (
@@ -269,10 +310,10 @@ function EditarAvisos({ dados, mudar }: Mudar) {
 function EditarFilas({ dados, mudar }: Mudar) {
   const opcoes: [Fila, string][] = [...FILAS.map((f) => [f, NOME_FILA[f]] as [Fila, string]), [null, "Não informar"]];
   return (
-    <Secao titulo="Filas das estações" ajuda="Toque no estado de cada estação e depois em Publicar. O app mostra o último informe na aba Comida.">
+    <Secao titulo="Filas das estações" ajuda="Toque no estado de cada estação e depois em Publicar. O app mostra o último informe na aba Comida, com a hora. Tocar de novo no mesmo estado renova a hora.">
       <div className="p-linha" style={{ marginTop: 10 }}>
-        <button className="btn sec" onClick={() => mudar((d) => d.estacoes.forEach((e) => { e.fila = "sem"; }))}>Todas sem fila</button>
-        <button className="btn sec" onClick={() => mudar((d) => d.estacoes.forEach((e) => { e.fila = null; }))}>Parar de informar</button>
+        <button className="btn sec" onClick={() => mudar((d) => { const agora = new Date().toISOString(); d.estacoes.forEach((e) => { e.fila = "sem"; e.filaEm = agora; }); })}>Todas sem fila</button>
+        <button className="btn sec" onClick={() => mudar((d) => d.estacoes.forEach((e) => { e.fila = null; e.filaEm = null; }))}>Parar de informar</button>
       </div>
       {dados.estacoes.map((e, i) => (
         <div key={e.id} className="card card-pad p-item">
@@ -280,7 +321,7 @@ function EditarFilas({ dados, mudar }: Mudar) {
           <div className="p-ajuda" style={{ marginTop: 0 }}>{e.prato}</div>
           <div className="chips" style={{ marginTop: 8 }} role="group" aria-label={`Fila da estação ${e.nome}`}>
             {opcoes.map(([f, nome]) => (
-              <button key={String(f)} className="chip" aria-pressed={(e.fila ?? null) === f} onClick={() => mudar((d) => { d.estacoes[i].fila = f; })}>{nome}</button>
+              <button key={String(f)} className="chip" aria-pressed={(e.fila ?? null) === f} onClick={() => mudar((d) => { d.estacoes[i].fila = f; d.estacoes[i].filaEm = f ? new Date().toISOString() : null; })}>{nome}</button>
             ))}
           </div>
         </div>
@@ -413,8 +454,9 @@ function contarMudancas(a: DadosVivos, b: DadosVivos): Contagem {
   };
   porId(a.avisos, b.avisos, "aviso");
   porId(a.shows, b.shows, "show");
-  porId(a.estacoes.map(({ fila: _f, ...e }) => e), b.estacoes.map(({ fila: _f, ...e }) => e), "estação");
-  const filas = b.estacoes.filter((e) => a.estacoes.find((x) => x.id === e.id && (x.fila ?? null) !== (e.fila ?? null))).length;
+  porId(a.estacoes.map(({ fila: _f, filaEm: _h, ...e }) => e), b.estacoes.map(({ fila: _f, filaEm: _h, ...e }) => e), "estação");
+  // Tocar de novo no mesmo estado também conta: renova a hora do informe que o público vê.
+  const filas = b.estacoes.filter((e) => a.estacoes.find((x) => x.id === e.id && ((x.fila ?? null) !== (e.fila ?? null) || (x.filaEm ?? null) !== (e.filaEm ?? null)))).length;
   if (filas) partes.push(`${filas} fila${filas > 1 ? "s" : ""} atualizada${filas > 1 ? "s" : ""}`);
   if (dif(a.palcos, b.palcos)) partes.push("nomes de palco");
   if (dif(a.links, b.links)) partes.push("links de contato");
@@ -427,15 +469,23 @@ function Publicar({ sessao, original, dados, mudancas, aoPublicar }: { sessao: S
   const [estado, setEstado] = useState<"" | "publicando" | "feito">("");
   const [erro, setErro] = useState("");
   const [ensaio, setEnsaio] = useState("");
+  const [resumoEnsaio, setResumoEnsaio] = useState<string[]>([]);
   const erros = problemas(dados);
   const shows = new Set(dados.shows.map((s) => s.id));
   const favoritosPerdidos = original.shows.filter((s) => !shows.has(s.id)).length;
 
   const publicar = async () => {
     setErro(""); setEstado("publicando");
-    const novo: DadosVivos = { ...dados, atualizadoEm: new Date().toISOString() };
+    const agora = new Date().toISOString();
+    // A hora do informe de cada fila é a hora da publicação, que é quando o público passa a ver.
+    const estacoes = dados.estacoes.map((e) => {
+      const o = original.estacoes.find((x) => x.id === e.id);
+      const mexeu = !o || (o.fila ?? null) !== (e.fila ?? null) || (o.filaEm ?? null) !== (e.filaEm ?? null);
+      return mexeu ? { ...e, filaEm: e.fila ? agora : null } : e;
+    });
+    const novo: DadosVivos = { ...dados, estacoes, atualizadoEm: agora };
     const texto = JSON.stringify(novo, null, 2) + "\n";
-    if (sessao.modo === "ensaio") { setEnsaio(texto); setEstado("feito"); aoPublicar(novo, sessao); return; }
+    if (sessao.modo === "ensaio") { setEnsaio(texto); setResumoEnsaio(mudancas.partes); setEstado("feito"); aoPublicar(novo, sessao); return; }
     if (sessao.modo === "servico") {
       let login = sessao.login;
       try {
@@ -485,7 +535,7 @@ function Publicar({ sessao, original, dados, mudancas, aoPublicar }: { sessao: S
       )}
       {favoritosPerdidos > 0 && (
         <p className="aviso" style={{ marginTop: 12 }}>
-          {favoritosPerdidos} show{favoritosPerdidos > 1 ? "s" : ""} sai{favoritosPerdidos > 1 ? "em" : ""} da grade. Quem tinha favoritado deixa de ver na lista. Para trocar só o horário ou o nome, edite o show em vez de apagar.
+          {favoritosPerdidos} show{favoritosPerdidos > 1 ? "s" : ""} sai{favoritosPerdidos > 1 ? "em" : ""} da grade. Quem tinha favoritado recebe o aviso de que o show saiu da programação. Para trocar só o horário ou o nome, edite o show em vez de apagar.
         </p>
       )}
       {mudancas.total > 0 && (
@@ -497,13 +547,21 @@ function Publicar({ sessao, original, dados, mudancas, aoPublicar }: { sessao: S
       {estado === "feito" && !erro && (
         <p className="p-ok">
           {sessao.modo === "ensaio"
-            ? "Ensaio concluído. Nada foi publicado. Abaixo está o arquivo que seria enviado."
+            ? "Ensaio concluído. Nada foi publicado. Se fosse de verdade, o público veria estas mudanças:"
             : sessao.modo === "servico"
               ? "Publicado. O app de cada pessoa recebe a novidade ao abrir e em até um minuto com o app aberto."
               : "Publicado. O site leva alguns minutos para atualizar, e o app de cada pessoa busca a novidade ao abrir e a cada 2 minutos com o app aberto."}
         </p>
       )}
-      {ensaio && <pre className="p-json">{ensaio}</pre>}
+      {ensaio && (
+        <>
+          {resumoEnsaio.length > 0 && <ul className="p-lista">{resumoEnsaio.map((p) => <li key={p}>{p}</li>)}</ul>}
+          <details style={{ marginTop: 10 }}>
+            <summary className="p-ajuda">Ver o arquivo técnico (para quem cuida do app)</summary>
+            <pre className="p-json">{ensaio}</pre>
+          </details>
+        </>
+      )}
     </Secao>
   );
 }

@@ -96,7 +96,7 @@ export default function App() {
         {entrou && aba === "conhecer" && <Conhecer />}
       </main>
 
-      {entrou && <Concierge favs={favs} escondido={rolando} />}
+      {entrou && <Concierge favs={favs} escondido={rolando} aba={aba} />}
 
       {entrou && (
         <nav className="nav">

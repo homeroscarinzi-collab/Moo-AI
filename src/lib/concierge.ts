@@ -16,7 +16,17 @@ import { lista, norm, tem } from "./texto";
 import { agendaDeExemplo, avisoHorario, comidaDeExemplo, todosOsAvisos } from "./dadosVivos";
 import { avisosAtivos, NOME_FILA } from "../dados/vivosTipos";
 
-export type Resposta = { texto: string; link?: { nome: string; url: string } };
+/** naoSei: o Concierge não achou a resposta; a tela oferece perguntas parecidas que ele sabe responder. */
+export type Resposta = { texto: string; link?: { nome: string; url: string }; naoSei?: true };
+
+/** Perguntas que fazem sentido em cada tela: aparecem primeiro quando o Concierge é aberto ali. */
+export const SUGESTOES_DA_TELA: Record<string, string[]> = {
+  inicio: ["O que fazer depois do show?", "Qual show você recomenda?", "O que está incluso no ingresso?"],
+  agenda: ["Que horas é o Leonardo?", "Qual show você recomenda?", "O que fazer depois do show?"],
+  comida: ["Tem opção vegana?", "O que tem no open bar?", "Tem fila?"],
+  festival: ["Qual a diferença do VIP?", "Posso sair e voltar?", "Tem hotel perto?"],
+  conhecer: ["Como chegar e estacionar?", "Tem hotel perto?", "O que fazer depois do show?"],
+};
 
 export const SUGESTOES = [
   "Que horas é o Leonardo?",
@@ -76,8 +86,8 @@ const LINK_POR_NOME = {
 };
 
 // ---------- Setores e benefícios (cartão oficial de setores, 12/11) ----------
-const CHAVE_SETOR = "mooai.setor";
-const NOME_SETOR: Record<number, string> = { 1: "MOO Extraordinário", 2: "MOO VIP", 3: "Mesas MOO" };
+export const CHAVE_SETOR = "mooai.setor";
+export const NOME_SETOR: Record<number, string> = { 1: "MOO Extraordinário", 2: "MOO VIP", 3: "Mesas MOO" };
 // [palavras, benefício, setor mínimo (2 = VIP, 3 = Mesas), tipo]
 const BENEFICIOS: [string[], string, number, "est" | "ban" | "ent" | ""][] = [
   [["estacionamento", "estacionar", "estaciono", "parar o carro"], "o estacionamento VIP", 2, "est"],
@@ -125,6 +135,9 @@ function sobreBeneficio(t: string): Resposta | undefined {
   const setor = setorDito(t) || Number(ler(CHAVE_SETOR)) || 0;
   const onde = tipo === "ban" ? " A localização dos banheiros entra no app com a planta oficial."
     : tipo === "est" || tipo === "ent" ? " O local exato entra no app com a planta oficial." : "";
+  // "Onde fica o banheiro?" é para todo mundo: responde o local antes de falar dos banheiros de luxo.
+  if (tipo === "ban" && !tem(t, "luxo", " vip", "setor", "mesa", "exclusiv"))
+    return { texto: `O local dos banheiros entra no app com a planta oficial do festival.${setor >= 2 ? ` Seu ingresso ${NOME_SETOR[setor]} também dá acesso aos banheiros de luxo.` : " Os banheiros de luxo são do MOO VIP e das Mesas MOO."}` };
   if (!setor) {
     const extra = tipo === "est" ? " Para o MOO Extraordinário, o festival ainda não divulgou o estacionamento." : "";
     return { texto: `${maiuscula(nome)} ${verboSer(nome)} ${deSetor(min)}.${extra} Para responder pelo seu ingresso, me diga o setor dele: MOO Extraordinário, MOO VIP ou Mesas MOO.${onde}` };
@@ -136,8 +149,26 @@ function sobreBeneficio(t: string): Resposta | undefined {
   };
 }
 
+/** Resposta para quem perdeu um show: o que aconteceu com ele e o que toca agora. */
+function showPerdido(s: Show | undefined, agora: Date): Resposta {
+  const m = minutoDoFestival(agora);
+  const exemplo = avisoHorario();
+  const juntar = (...p: string[]) => p.filter(Boolean).join(" ");
+  if (m === null) {
+    const f = faltaParaFestival(agora);
+    if (!f.comecou) return { texto: juntar(s ? `${s.nome} ${s.nome.includes("&") ? "tocam" : "toca"} no dia 22, ${naNo(s.palco)} ${PALCOS[s.palco].nome}, das ${hora(s.ini)} às ${hora(s.fim)}.` : "O festival ainda não começou.", "Favorite o show na Agenda para não perder.", exemplo) };
+    return { texto: "O festival deste ano já terminou." };
+  }
+  const pl = !!s && s.nome.includes("&"); // "Jorge & Mateus" pede o verbo no plural
+  const tocando = SHOWS.filter((x) => x.ini <= m && x.fim > m && x.id !== s?.id);
+  const agoraTxt = tocando.length ? `Agora tem ${lista(tocando.map((x) => `${x.nome} (${PALCOS[x.palco].nome})`))}.` : "Neste momento nenhum outro palco está com show.";
+  if (s && s.ini <= m && s.fim > m) return { texto: juntar(`${s.nome} ${pl ? "ainda estão tocando" : "ainda está tocando"} ${naNo(s.palco)} ${PALCOS[s.palco].nome}, até ${hora(s.fim)}. Dá tempo de pegar o final.`, exemplo) };
+  if (s && s.ini > m) return { texto: juntar(`${s.nome} ${pl ? "ainda não começaram: tocam" : "ainda não começou: toca"} ${naNo(s.palco)} ${PALCOS[s.palco].nome} às ${hora(s.ini)}.`, exemplo) };
+  return { texto: juntar(s ? `${s.nome} ${pl ? "já terminaram" : "já terminou"}: foi das ${hora(s.ini)} às ${hora(s.fim)}. Que pena.` : "Que pena.", agoraTxt, exemplo) };
+}
+
 /** Respostas que vêm antes de tudo: privacidade, saudação curta, emergência, setor e o que o festival não divulgou. */
-function regrasPrimeiro(t: string, favs: string[]): Resposta | undefined {
+function regrasPrimeiro(t: string, favs: string[], agora = new Date()): Resposta | undefined {
   const whats = link("whatsapp");
   const ingresse = link("ingresse");
   if (tem(t, "privacidade", "meus dados", "lgpd", "apagar dados", "apagar meus", "apagar a conversa", "apagar conversa"))
@@ -148,6 +179,16 @@ function regrasPrimeiro(t: string, favs: string[]): Resposta | undefined {
     return { texto: "Em emergência, peça ajuda à equipe do festival mais próxima ou ligue 192 (SAMU). O local do posto médico entra no app quando o Mr. Moo divulgar a planta oficial." };
   if (tem(t, "upgrade", "subir de setor", "trocar de setor", "mudar de setor", "virar vip"))
     return { texto: "Não consigo confirmar disponibilidade, preço nem condições de upgrade. Quem trata disso é o canal de vendas do festival.", link: ingresse };
+  // "Perdi o show do Leonardo": é sobre o show, não sobre um objeto perdido.
+  const showCitado = acharShows(t)[0];
+  if (tem(t, "perdi", "perdeu", "perdemos", "nao vi", "nao consegui ver", "nao deu pra ver", "nao deu para ver") && (showCitado || tem(t, "show", "apresentacao")))
+    return showPerdido(showCitado, agora);
+  // Chuva vem antes de "agora" ("choveu, e agora?").
+  if (tem(t, "chuva", "chov", "temporal", "tempestade", "raio"))
+    return { texto: "O festival ainda não divulgou o que acontece em caso de chuva em 2027. Se a organização publicar um aviso, ele aparece no topo do app. Para dúvidas, fale com o WhatsApp oficial.", link: whats };
+  // Quem ficou do lado de fora ou vai chegar depois (sem sair e voltar, que é a regra de reentrada).
+  if (tem(t, "lado de fora", "ficou fora", "ficou de fora", "entrar depois", "entrar mais tarde", "chegar depois", "chegar mais tarde", "chegar atrasad", "vou atrasar", "atrasado") && !tem(t, "sair", "saiu", "voltar", "reentrada"))
+    return { texto: "Cada pessoa entra com o próprio ingresso e um documento oficial com foto. O festival ainda não divulgou até que horas dá para entrar. Quem já saiu não pode voltar. Para confirmar o horário de entrada, fale com o WhatsApp oficial.", link: whats };
   if (tem(t, "perdi", "perdid", "achados", "esqueci", "roubad", "furtad"))
     return { texto: "Para objetos perdidos, procure a equipe do festival ou fale com o WhatsApp oficial. O ponto de achados e perdidos entra no app com a planta oficial.", link: whats };
   if (tem(t, "sobremesa", "doce", "sorvete", "brigadeiro", "chocolate", "acai"))
@@ -208,7 +249,7 @@ export function responder(pergunta: string, favs: string[], agora = new Date()):
   if (fora) return fora;
 
   // 0b. Privacidade, emergência, setor, roteiro e o que o festival ainda não divulgou
-  const primeiro = regrasPrimeiro(t, favs);
+  const primeiro = regrasPrimeiro(t, favs, agora);
   if (primeiro) return primeiro;
 
   // 1. Preço: o festival é all inclusive e o app nunca mostra valores.
@@ -365,5 +406,5 @@ export function responder(pergunta: string, favs: string[], agora = new Date()):
     return { texto: "Oi! Eu sou o MOO Concierge. Pergunte sobre shows, comida, bebida, regras ou setores do festival." };
   }
 
-  return { texto: `Não encontrei isso nas informações do festival. ${SO_O_FESTIVAL} Se for uma dúvida sobre o festival, o WhatsApp oficial responde.`, link: link("whatsapp") };
+  return { texto: `Não encontrei isso nas informações do festival. ${SO_O_FESTIVAL} Se for uma dúvida sobre o festival, o WhatsApp oficial responde.`, link: link("whatsapp"), naoSei: true };
 }

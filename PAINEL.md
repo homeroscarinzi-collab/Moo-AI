@@ -33,4 +33,4 @@ Repository access: Only select repositories, Moo-AI. Permissions: Contents, Read
 
 ## Testar sem publicar
 
-`npm run dev` e abra `http://localhost:5173/painel.html`: aparece o botão **Modo ensaio**, que mostra o arquivo que seria publicado sem gravar nada.
+Na própria página do painel, toque em **Treinar no modo ensaio**. Ele não pede login, não grava em lugar nenhum e mostra um roteiro de treino com três exercícios. No fim, a aba Publicar mostra o arquivo que seria publicado. O plano de treino da equipe está em `TREINO-PAINEL.md`.
